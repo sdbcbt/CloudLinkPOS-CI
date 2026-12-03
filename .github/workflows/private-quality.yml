@@ -199,7 +199,17 @@ jobs:
         run_stage venv python3 -m venv --without-pip "$python_dir"
         run_stage install python3 -m pip --python "$python_dir/bin/python" install --disable-pip-version-check --index-url https://pypi.org/simple 'PyYAML==6.0.2'
         run_stage verify "$python_dir/bin/python" -c 'import sys, yaml; assert sys.prefix != sys.base_prefix; assert yaml.__version__ == "6.0.2"'
-        run_stage context "$python_dir/bin/python" deploy/scripts/prepare-service-ci-context.test.py
+        context_log=$(mktemp "$RUNNER_TEMP/context.XXXXXX")
+        trap 'rm -f "$context_log"' EXIT
+        if "$python_dir/bin/python" deploy/scripts/prepare-service-ci-context.test.py > "$context_log" 2>&1; then
+          :
+        else
+          status=$?
+          case_id=$(python3 -I ../automation/ci/context-case.py "$context_log" 2>/dev/null) || case_id=unknown
+          [[ "$case_id" =~ ^([1-9]|[1-8][0-9]|9[01])$ ]] || case_id=unknown
+          echo "::error::镜像工具检查失败 stage=context case=$case_id exit=$status"
+          exit "$status"
+        fi
         run_stage publish "$python_dir/bin/python" deploy/scripts/publish-acr-image.test.py
         run_stage pull "$python_dir/bin/python" deploy/scripts/pull-ci-base-image.test.py
         run_stage report "$python_dir/bin/python" deploy/scripts/report-service-ci-status.test.py
