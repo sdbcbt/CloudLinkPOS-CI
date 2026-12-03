@@ -184,24 +184,27 @@ jobs:
       if: "${{ steps.scope.outputs.image_tools == 'true' }}"
       run: |
         export GITHUB_WORKSPACE="$PWD"
-        script=$(mktemp "$RUNNER_TEMP/quality-step.XXXXXX")
-        cat > "$script" <<'CLP_QUALITY_STEP'
+        run_stage() {
+          local stage="$1"
+          shift
+          if "$@" > /dev/null 2>&1; then
+            return 0
+          else
+            local status=$?
+            echo "::error::镜像工具检查失败 stage=$stage exit=$status"
+            exit "$status"
+          fi
+        }
         python_dir="$(mktemp -d "$RUNNER_TEMP/clp-quality-image-python.XXXXXX")"
-        python3 -m venv --without-pip "$python_dir"
-        python3 -m pip --python "$python_dir/bin/python" install --disable-pip-version-check --index-url https://pypi.org/simple 'PyYAML==6.0.2'
-        "$python_dir/bin/python" -c 'import sys, yaml; assert sys.prefix != sys.base_prefix; assert yaml.__version__ == "6.0.2"'
-        "$python_dir/bin/python" deploy/scripts/prepare-service-ci-context.test.py
-        "$python_dir/bin/python" deploy/scripts/publish-acr-image.test.py
-        "$python_dir/bin/python" deploy/scripts/pull-ci-base-image.test.py
-        "$python_dir/bin/python" deploy/scripts/report-service-ci-status.test.py
-        "$python_dir/bin/python" deploy/scripts/record-source-build.test.py
-        CLP_QUALITY_STEP
-        if bash --noprofile --norc -eo pipefail "$script" > "$script.log" 2>&1; then
-          echo "本阶段检查通过"
-        else
-          echo "::error::本阶段检查失败，请在私库受控环境复现对应检查。"
-          exit 1
-        fi
+        run_stage venv python3 -m venv --without-pip "$python_dir"
+        run_stage install python3 -m pip --python "$python_dir/bin/python" install --disable-pip-version-check --index-url https://pypi.org/simple 'PyYAML==6.0.2'
+        run_stage verify "$python_dir/bin/python" -c 'import sys, yaml; assert sys.prefix != sys.base_prefix; assert yaml.__version__ == "6.0.2"'
+        run_stage context "$python_dir/bin/python" deploy/scripts/prepare-service-ci-context.test.py
+        run_stage publish "$python_dir/bin/python" deploy/scripts/publish-acr-image.test.py
+        run_stage pull "$python_dir/bin/python" deploy/scripts/pull-ci-base-image.test.py
+        run_stage report "$python_dir/bin/python" deploy/scripts/report-service-ci-status.test.py
+        run_stage record "$python_dir/bin/python" deploy/scripts/record-source-build.test.py
+        echo "本阶段检查通过"
     needs:
     - context
     env:
