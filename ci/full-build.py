@@ -207,22 +207,50 @@ def all_tags(client):
 
 
 
+IMAGE_FIELDS = ('repository', 'tag', 'digest', 'sourceSHA')
+# 自动全量计划成员的发布前正式版本；首发成员此处为四个字段全空的镜像对象。
+FIRST_DEPLOY_PATH = ('flagger', 'management', 'automatic', 'members', None, 'previous')
+
+
+def first_deploy_slot(path):
+    """仅 automatic.members[] 的 previous 精确位置允许首发空历史，其他同名字段不放宽。"""
+    return len(path) == len(FIRST_DEPLOY_PATH) and all(
+        isinstance(step, int) if expected is None else step == expected
+        for step, expected in zip(path, FIRST_DEPLOY_PATH))
+
+
+def empty_history(value):
+    """完整合法的首发空历史：恰好四个镜像字段且全部为空字符串；部分为空交由调用方拒绝。"""
+    if not any(value.get(field) for field in IMAGE_FIELDS):
+        if set(value) != set(IMAGE_FIELDS) or any(value[field] != '' for field in IMAGE_FIELDS):
+            raise ValueError('FLEET_FIRST_DEPLOY_HISTORY_INVALID')
+        return True
+    if any(value.get(field) == '' for field in IMAGE_FIELDS):
+        raise ValueError('FLEET_FIRST_DEPLOY_HISTORY_PARTIAL')
+    return False
+
+
 def fleet_records(content):
-    """读取受管部署清单中的全部版本对象，涵盖正式与灰度状态。"""
+    """读取受管部署清单中的全部版本对象，涵盖正式与灰度状态。
+
+    自动全量计划成员的 previous 若为完整的首发空历史则跳过；实际镜像照常核验摘要并计入版本下限。
+    """
     manifest = json.loads('\n'.join(row for row in content.splitlines() if not row.lstrip().startswith('#')))
     records = []
-    def visit(value):
+    def visit(value, path):
         if isinstance(value, dict):
             if 'repository' in value and 'tag' in value and 'digest' in value:
-                if not re.fullmatch('sha256:[0-9a-f]{64}', value['digest']):
+                if first_deploy_slot(path) and empty_history(value):
+                    return
+                if not isinstance(value['digest'], str) or not re.fullmatch('sha256:[0-9a-f]{64}', value['digest']):
                     raise ValueError('FLEET_DIGEST_INVALID')
                 records.append(value)
-            for child in value.values():
-                visit(child)
+            for key, child in value.items():
+                visit(child, path + (key,))
         elif isinstance(value, list):
-            for child in value:
-                visit(child)
-    visit(manifest)
+            for index, child in enumerate(value):
+                visit(child, path + (index,))
+    visit(manifest, ())
     if not records:
         raise ValueError('FLEET_DEPLOYMENT_RECORDS_MISSING')
     return records

@@ -204,6 +204,83 @@ class Push(unittest.TestCase):
             BUILD.fleet_records(json.dumps({'stable': row}))
 
 
+class FirstDeployHistory(unittest.TestCase):
+    """自动全量计划首发成员：仅 previous 精确位置允许完整的空历史，所有数据均为合成夹具。"""
+
+    EMPTY = {'repository': '', 'tag': '', 'digest': '', 'sourceSHA': ''}
+
+    @staticmethod
+    def image(tag, char='a'):
+        return {'repository': 'ghcr.io/example/app', 'tag': tag, 'digest': 'sha256:' + char * 64, 'sourceSHA': char * 40}
+
+    def manifest(self, members, stable=None, canary=None):
+        stable = stable or {'svc': self.image('svc-v1.2.3')}
+        flagger = {'images': stable, 'management': {'automatic': {'members': members}}}
+        if canary is not None:
+            flagger['batch'] = {'images': canary}
+        return json.dumps({'releasePolicy': {'grayRequired': False, 'generation': 1}, 'flagger': flagger})
+
+    def member(self, service, target, previous):
+        return {'service': service, 'batch': 1, 'target': target, 'previous': previous, 'attempt': 0, 'retries': 0, 'startedAt': 0, 'done': False}
+
+    def test_stable_and_canary_records_are_collected(self):
+        stable, canary = self.image('svc-v1.2.3'), self.image('svc-v1.2.4', 'b')
+        target = self.image('svc-v1.2.5', 'c')
+        records = BUILD.fleet_records(self.manifest([self.member('svc', target, stable)], {'svc': stable}, {'svc': canary}))
+        self.assertEqual(sorted(record['tag'] for record in records), ['svc-v1.2.3', 'svc-v1.2.3', 'svc-v1.2.4', 'svc-v1.2.5'])
+
+    def test_first_deploy_empty_previous_is_skipped(self):
+        target = self.image('new-v0.1.1', 'd')
+        members = [self.member('new', target, dict(self.EMPTY)), self.member('svc', self.image('svc-v1.2.4', 'e'), self.image('svc-v1.2.3'))]
+        records = BUILD.fleet_records(self.manifest(members))
+        self.assertNotIn('', [record['tag'] for record in records])
+        self.assertIn('new-v0.1.1', [record['tag'] for record in records])
+        self.assertEqual(len(records), 4)
+
+    def test_first_deploy_real_previous_still_checks_digest(self):
+        broken = self.image('svc-v1.2.3')
+        broken['digest'] = 'sha256:' + 'A' * 64
+        with self.assertRaisesRegex(ValueError, 'FLEET_DIGEST_INVALID'):
+            BUILD.fleet_records(self.manifest([self.member('svc', self.image('svc-v1.2.4'), broken)]))
+
+    def test_partial_empty_previous_is_rejected(self):
+        for field in ('repository', 'tag', 'digest', 'sourceSHA'):
+            previous = self.image('svc-v1.2.3')
+            previous[field] = ''
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'FLEET_FIRST_DEPLOY_HISTORY_PARTIAL'):
+                BUILD.fleet_records(self.manifest([self.member('svc', self.image('svc-v1.2.4'), previous)]))
+
+    def test_malformed_empty_previous_is_rejected(self):
+        missing = dict(self.EMPTY)
+        del missing['sourceSHA']
+        extra = dict(self.EMPTY, note='')
+        cases = {'missing': missing, 'extra': extra, 'null': dict(self.EMPTY, digest=None), 'zero': dict(self.EMPTY, tag=0)}
+        for name, previous in cases.items():
+            with self.subTest(name), self.assertRaisesRegex(ValueError, 'FLEET_FIRST_DEPLOY_HISTORY_INVALID'):
+                BUILD.fleet_records(self.manifest([self.member('svc', self.image('svc-v1.2.4'), previous)]))
+
+    def test_invalid_digest_outside_first_deploy_slot_is_rejected(self):
+        bad = dict(self.image('svc-v1.2.4'), digest='sha256:' + 'z' * 64)
+        cases = {
+            'stable-empty': self.manifest([], {'svc': dict(self.EMPTY)}),
+            'canary-empty': self.manifest([], canary={'svc': dict(self.EMPTY)}),
+            'target-empty': self.manifest([self.member('svc', dict(self.EMPTY), self.image('svc-v1.2.3'))]),
+            'canary-corrupt': self.manifest([], canary={'svc': bad}),
+            'target-corrupt': self.manifest([self.member('svc', bad, self.image('svc-v1.2.3'))]),
+            'non-string': self.manifest([], {'svc': dict(self.image('svc-v1.2.3'), digest=123)}),
+            'previous-elsewhere': json.dumps({'flagger': {'images': {'svc': self.image('svc-v1.2.3')}, 'automatic': {'members': [{'previous': dict(self.EMPTY)}]}}}),
+            'members-not-list': json.dumps({'flagger': {'images': {'svc': self.image('svc-v1.2.3')}, 'management': {'automatic': {'members': {'x': {'previous': dict(self.EMPTY)}}}}}}),
+        }
+        for name, content in cases.items():
+            with self.subTest(name), self.assertRaisesRegex(ValueError, 'FLEET_DIGEST_INVALID'):
+                BUILD.fleet_records(content)
+
+    def test_only_first_deploy_history_is_not_a_record(self):
+        content = json.dumps({'flagger': {'images': {}, 'management': {'automatic': {'members': [{'previous': dict(self.EMPTY)}]}}}})
+        with self.assertRaisesRegex(ValueError, 'FLEET_DEPLOYMENT_RECORDS_MISSING'):
+            BUILD.fleet_records(content)
+
+
 class Baseline(unittest.TestCase):
     def execute(self, value, sha='a' * 40):
         calls = []
