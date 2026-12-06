@@ -1,6 +1,6 @@
 name: 小程序自动上传
 # 私库 main 推送命中 apps/miniprogram/ 或 deploy/miniprogram/ 时由 Cloudflare Worker 派发。
-# 构建私库固定提交并上传微信和支付宝开发版；支付宝体验版、提审和发布在开放平台人工操作。
+# 构建私库固定提交并上传微信和支付宝开发版；支付宝上传后自动设为体验版并清理旧开发版，提审和发布在开放平台人工操作。
 # 单独成一次运行，失败不影响后端镜像批次的最终结果。源码与构建产物不上传为 Artifact。
 on:
   workflow_dispatch:
@@ -224,13 +224,47 @@ jobs:
           fi
           unset MP_ALIPAY_IDENTITY_JSON
           version="1.$(date -u +%Y%m%d).$((GITHUB_RUN_NUMBER * 1000 + GITHUB_RUN_ATTEMPT))"
-          if ! "$RUNNER_TEMP/minidev/node_modules/.bin/minidev" upload --project "$project" --app-id "$MP_APPID" --identity-key-path "$identity" --version "$version" --version-description "源码 ${SOURCE_SHA:0:7}" >> "$PRIVATE_LOG" 2>&1 ||
-             ! grep -Fxq "本次上传版本: $version" "$PRIVATE_LOG"; then
-            echo "支付宝 $APP 未确认上传成功，请在本机复现或核对支付宝版本管理。" >&2
+          script="source/deploy/miniprogram/alipay-upload.mjs"
+          if [[ ! -f "$script" ]]; then
+            # 旧提交没有支付宝上传脚本：只上传开发版，不设体验版、不清理。
+            # CLI 输出单独存放再判定成功，构建输出无法伪造成功标记。
+            cli_log="$RUNNER_TEMP/minidev-cli.log"
+            if ! "$RUNNER_TEMP/minidev/node_modules/.bin/minidev" upload --project "$project" --app-id "$MP_APPID" --identity-key-path "$identity" --version "$version" --version-description "源码 ${SOURCE_SHA:0:7}" > "$cli_log" 2>&1 ||
+               ! grep -Fxq "本次上传版本: $version" "$cli_log"; then
+              cat "$cli_log" >> "$PRIVATE_LOG"
+              echo "支付宝 $APP 未确认上传成功，请在本机复现或核对支付宝版本管理。" >&2
+              exit 1
+            fi
+            echo "MP-UPLOAD-RESULT app=$APP platform=alipay version=$version"
+            echo "### 支付宝 $APP 已上传开发版 $version（源码 ${SOURCE_SHA:0:7}）" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # 上传开发版 → 设为体验版 → 清理 CI 上传的旧开发版（保留最近 5 个）。
+          # 公开结果由脚本写入独立文件；构建与 minidev 原始输出只进私有日志，无法伪造公开行。
+          public_out="$RUNNER_TEMP/alipay-public.txt"
+          rm -f "$public_out"
+          status=0
+          MINIDEV_MODULE="$RUNNER_TEMP/minidev" node "$script" "$APP" --project "$project" --identity "$identity" --version "$version" --desc "源码 ${SOURCE_SHA:0:7}" --public-out "$public_out" --keep 5 >> "$PRIVATE_LOG" 2>&1 || status=$?
+          touch "$public_out"
+          # 只回显白名单格式的行：错误仅含固定分类与错误码，不含原始异常。
+          grep -E '^MP-UPLOAD-(RESULT|EXPERIENCE|CLEAN|ERROR) ' "$public_out" || true
+          result_line="MP-UPLOAD-RESULT app=$APP platform=alipay version=$version"
+          experience_line="MP-UPLOAD-EXPERIENCE app=$APP platform=alipay version=$version"
+          if grep -Fxq "$result_line" "$public_out"; then
+            echo "### 支付宝 $APP 已上传开发版 $version（源码 ${SOURCE_SHA:0:7}）" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if grep -Fxq "$experience_line" "$public_out"; then
+            echo '已设为体验版；提交审核与发布请在支付宝开放平台“版本管理”操作。' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [[ $status -ne 0 ]]; then
+            echo "支付宝 $APP 自动上传未全部完成，原因见上方 MP-UPLOAD-ERROR。" >&2
+            exit "$status"
+          fi
+          # 脚本正常退出但没有写出与本次应用、版本完全一致的上传与体验版结果时，同样视为失败。
+          if ! grep -Fxq "$result_line" "$public_out" || ! grep -Fxq "$experience_line" "$public_out"; then
+            echo "支付宝 $APP 未确认上传与体验版结果，请核对支付宝版本管理。" >&2
             exit 1
           fi
-          echo "MP-UPLOAD-RESULT app=$APP platform=alipay version=$version"
-          echo "### 支付宝 $APP 已上传开发版 $version（源码 ${SOURCE_SHA:0:7}）" >> "$GITHUB_STEP_SUMMARY"
       - name: 清理私有日志与构建产物
         if: always()
-        run: rm -rf "$PRIVATE_LOG" source
+        run: rm -rf "$PRIVATE_LOG" source "$RUNNER_TEMP/minidev-cli.log" "$RUNNER_TEMP/alipay-public.txt"
