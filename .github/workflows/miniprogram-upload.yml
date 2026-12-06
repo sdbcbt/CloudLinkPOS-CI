@@ -248,18 +248,20 @@ jobs:
           touch "$public_out"
           # 只回显白名单格式的行：错误仅含固定分类与错误码，不含原始异常。
           grep -E '^MP-UPLOAD-(RESULT|EXPERIENCE|CLEAN|ERROR) ' "$public_out" || true
-          if grep -q '^MP-UPLOAD-RESULT ' "$public_out"; then
+          result_line="MP-UPLOAD-RESULT app=$APP platform=alipay version=$version"
+          experience_line="MP-UPLOAD-EXPERIENCE app=$APP platform=alipay version=$version"
+          if grep -Fxq "$result_line" "$public_out"; then
             echo "### 支付宝 $APP 已上传开发版 $version（源码 ${SOURCE_SHA:0:7}）" >> "$GITHUB_STEP_SUMMARY"
           fi
-          if grep -q '^MP-UPLOAD-EXPERIENCE ' "$public_out"; then
+          if grep -Fxq "$experience_line" "$public_out"; then
             echo '已设为体验版；提交审核与发布请在支付宝开放平台“版本管理”操作。' >> "$GITHUB_STEP_SUMMARY"
           fi
           if [[ $status -ne 0 ]]; then
             echo "支付宝 $APP 自动上传未全部完成，原因见上方 MP-UPLOAD-ERROR。" >&2
             exit "$status"
           fi
-          # 脚本正常退出但没有写出上传与体验版结果时，同样视为失败，不报告成功。
-          if ! grep -q '^MP-UPLOAD-RESULT ' "$public_out" || ! grep -q '^MP-UPLOAD-EXPERIENCE ' "$public_out"; then
+          # 脚本正常退出但没有写出与本次应用、版本完全一致的上传与体验版结果时，同样视为失败。
+          if ! grep -Fxq "$result_line" "$public_out" || ! grep -Fxq "$experience_line" "$public_out"; then
             echo "支付宝 $APP 未确认上传与体验版结果，请核对支付宝版本管理。" >&2
             exit 1
           fi
