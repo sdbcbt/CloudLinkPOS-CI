@@ -227,8 +227,11 @@ jobs:
           script="source/deploy/miniprogram/alipay-upload.mjs"
           if [[ ! -f "$script" ]]; then
             # 旧提交没有支付宝上传脚本：只上传开发版，不设体验版、不清理。
-            if ! "$RUNNER_TEMP/minidev/node_modules/.bin/minidev" upload --project "$project" --app-id "$MP_APPID" --identity-key-path "$identity" --version "$version" --version-description "源码 ${SOURCE_SHA:0:7}" >> "$PRIVATE_LOG" 2>&1 ||
-               ! grep -Fxq "本次上传版本: $version" "$PRIVATE_LOG"; then
+            # CLI 输出单独存放再判定成功，构建输出无法伪造成功标记。
+            cli_log="$RUNNER_TEMP/minidev-cli.log"
+            if ! "$RUNNER_TEMP/minidev/node_modules/.bin/minidev" upload --project "$project" --app-id "$MP_APPID" --identity-key-path "$identity" --version "$version" --version-description "源码 ${SOURCE_SHA:0:7}" > "$cli_log" 2>&1 ||
+               ! grep -Fxq "本次上传版本: $version" "$cli_log"; then
+              cat "$cli_log" >> "$PRIVATE_LOG"
               echo "支付宝 $APP 未确认上传成功，请在本机复现或核对支付宝版本管理。" >&2
               exit 1
             fi
@@ -237,14 +240,18 @@ jobs:
             exit 0
           fi
           # 上传开发版 → 设为体验版 → 清理 CI 上传的旧开发版（保留最近 5 个）。
+          # 公开结果由脚本写入独立文件；构建与 minidev 原始输出只进私有日志，无法伪造公开行。
+          public_out="$RUNNER_TEMP/alipay-public.txt"
+          rm -f "$public_out"
           status=0
-          MINIDEV_MODULE="$RUNNER_TEMP/minidev" node "$script" "$APP" --project "$project" --identity "$identity" --version "$version" --desc "源码 ${SOURCE_SHA:0:7}" --keep 5 >> "$PRIVATE_LOG" 2>&1 || status=$?
-          # 只回显脚本写出的白名单结果行，错误原因已在脚本内去掉路径并限长。
-          grep -E '^MP-UPLOAD-(RESULT|EXPERIENCE|CLEAN|ERROR) ' "$PRIVATE_LOG" || true
-          if grep -q '^MP-UPLOAD-RESULT ' "$PRIVATE_LOG"; then
+          MINIDEV_MODULE="$RUNNER_TEMP/minidev" node "$script" "$APP" --project "$project" --identity "$identity" --version "$version" --desc "源码 ${SOURCE_SHA:0:7}" --public-out "$public_out" --keep 5 >> "$PRIVATE_LOG" 2>&1 || status=$?
+          touch "$public_out"
+          # 只回显白名单格式的行：错误仅含固定分类与错误码，不含原始异常。
+          grep -E '^MP-UPLOAD-(RESULT|EXPERIENCE|CLEAN|ERROR) ' "$public_out" || true
+          if grep -q '^MP-UPLOAD-RESULT ' "$public_out"; then
             echo "### 支付宝 $APP 已上传开发版 $version（源码 ${SOURCE_SHA:0:7}）" >> "$GITHUB_STEP_SUMMARY"
           fi
-          if grep -q '^MP-UPLOAD-EXPERIENCE ' "$PRIVATE_LOG"; then
+          if grep -q '^MP-UPLOAD-EXPERIENCE ' "$public_out"; then
             echo '已设为体验版；提交审核与发布请在支付宝开放平台“版本管理”操作。' >> "$GITHUB_STEP_SUMMARY"
           fi
           if [[ $status -ne 0 ]]; then
@@ -253,4 +260,4 @@ jobs:
           fi
       - name: 清理私有日志与构建产物
         if: always()
-        run: rm -rf "$PRIVATE_LOG" source
+        run: rm -rf "$PRIVATE_LOG" source "$RUNNER_TEMP/minidev-cli.log" "$RUNNER_TEMP/alipay-public.txt"
