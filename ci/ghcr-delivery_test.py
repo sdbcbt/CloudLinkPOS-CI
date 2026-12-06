@@ -71,6 +71,35 @@ class DeliveryVerification(unittest.TestCase):
             call('admin', DIGEST), call('admin', prior),
         ])
 
+    @patch.object(DELIVERY, 'request')
+    @patch.object(DELIVERY, 'latest_manifest')
+    @patch.object(DELIVERY.SOURCE.GHCR, 'Registry')
+    def test_newer_latest_is_kept_without_failing_batch(self, registry, latest, request):
+        config = json.dumps({'config': {'Labels': {'io.cloudlinkpos.release-tag': 'admin-v0.3.294'}}}).encode()
+        config_digest = 'sha256:' + hashlib.sha256(config).hexdigest()
+        prior_raw = json.dumps({'config': {'digest': config_digest}}).encode()
+        prior = 'sha256:' + hashlib.sha256(prior_raw).hexdigest()
+        registry.return_value.verify_image.return_value = MANIFEST
+        latest.return_value = (prior, prior_raw)
+        request.return_value = (200, {}, config)
+        self.assertEqual(DELIVERY.prepare_promotion(('admin', 'admin-v0.3.293', DIGEST), 'oidc'),
+                         ('admin', None, 'admin-v0.3.294', prior))
+        # 本次版本更新时照常推进。
+        self.assertEqual(DELIVERY.prepare_promotion(('admin', 'admin-v0.3.295', DIGEST), 'oidc'),
+                         ('admin', DIGEST, MANIFEST, prior))
+
+    @patch.object(DELIVERY, 'promote')
+    @patch.object(DELIVERY, 'prepare_promotion')
+    @patch.object(DELIVERY.SOURCE, 'pull_token', return_value='oidc')
+    @patch.object(DELIVERY, 'verify_batch')
+    def test_finalize_promotes_others_when_one_service_is_superseded(self, batch, _token, prepare, promote):
+        batch.return_value = [('admin', 'admin-v0.3.293', DIGEST), ('payment-api', 'payment-api-v0.2.10', DIGEST)]
+        prepare.side_effect = lambda entry, _token: (
+            ('admin', None, 'admin-v0.3.294', 'sha256:' + '9' * 64) if entry[0] == 'admin'
+            else (entry[0], DIGEST, MANIFEST, None))
+        DELIVERY.finalize()
+        promote.assert_called_once_with(('payment-api', DIGEST, MANIFEST, None), 'oidc')
+
     def test_batch_requires_all_current_attempt_receipts_before_promotion(self):
         env = {'SOURCE_SHA': 's', 'GITHUB_SHA': 'w', 'GITHUB_RUN_ID': '1', 'GITHUB_RUN_ATTEMPT': '2',
                'EXPECTED_MATRIX': json.dumps({'include': [{'service': 'admin'}, {'service': 'file-api'}]})}

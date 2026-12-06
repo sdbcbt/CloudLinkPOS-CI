@@ -133,7 +133,9 @@ def prepare_promotion(entry, token):
             raise ValueError('GHCR_LATEST_CONFIG_UNVERIFIED')
         previous_version = json.loads(body)['config']['Labels']['io.cloudlinkpos.release-tag']
         if service_version(service, previous_version) >= service_version(service, version):
-            raise ValueError('GHCR_LATEST_VERSION_CONFLICT')
+            # 连续合并时后合并的构建可能先完成并推进 latest：本服务保留更新版本、不回退，
+            # 其余服务照常推进；生产发布服务另按源码祖先核对，不会用旧源码覆盖新版本。
+            return service, None, previous_version, previous
     return service, digest, raw, previous
 
 
@@ -200,8 +202,11 @@ def finalize():
     receipts = verify_batch(Path('input'), os.environ)
     token = SOURCE.pull_token()
     with ThreadPoolExecutor(max_workers=10) as executor:
-        promotions = list(executor.map(lambda entry: prepare_promotion(entry, token), receipts))
+        prepared = list(executor.map(lambda entry: prepare_promotion(entry, token), receipts))
+        promotions = [entry for entry in prepared if entry[1] is not None]
         list(executor.map(lambda entry: promote(entry, token), promotions))
+    for service, _, newer, _ in sorted(entry for entry in prepared if entry[1] is None):
+        print(f'{service} 的 latest 已是更新版本 {newer}，保留不回退', flush=True)
     print('整批 GHCR latest 已更新并经生产入口核验', flush=True)
 
 
