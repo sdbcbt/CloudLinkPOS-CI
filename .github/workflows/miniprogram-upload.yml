@@ -258,6 +258,11 @@ jobs:
             echo "支付宝 $APP 自动上传未全部完成，原因见上方 MP-UPLOAD-ERROR。" >&2
             exit "$status"
           fi
+          # 脚本正常退出但没有写出上传与体验版结果时，同样视为失败，不报告成功。
+          if ! grep -q '^MP-UPLOAD-RESULT ' "$public_out" || ! grep -q '^MP-UPLOAD-EXPERIENCE ' "$public_out"; then
+            echo "支付宝 $APP 未确认上传与体验版结果，请核对支付宝版本管理。" >&2
+            exit 1
+          fi
       - name: 清理私有日志与构建产物
         if: always()
         run: rm -rf "$PRIVATE_LOG" source "$RUNNER_TEMP/minidev-cli.log" "$RUNNER_TEMP/alipay-public.txt"
