@@ -1,0 +1,49 @@
+{
+  "sourceSHA": "a0baf02fd9773c922ea9cbc2d7ebc6844f87ce48",
+  "beforeSHA": "a0e7a6f5312c257ab1da9f7ac48e92a8b8b36893",
+  "expectedServices": [
+    "payyeepay-rpc"
+  ],
+  "publicationPolicy": {
+    "grayRequired": false,
+    "generation": 11
+  },
+  "schema": "cloudlinkpos.public-source-build/v1",
+  "sourceRepository": "sdbcbt/CloudLinkPOS",
+  "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+  "runID": "48507927320",
+  "attempt": "1",
+  "workflowSHA": "c901f15ce128e1566d73e71289822ec05591ebee",
+  "workflowPath": ".github/workflows/private-main.yml",
+  "receipts": [
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "a0baf02fd9773c922ea9cbc2d7ebc6844f87ce48",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "c901f15ce128e1566d73e71289822ec05591ebee",
+      "runID": "48507927320",
+      "attempt": "1",
+      "service": "payyeepay-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "payyeepay-rpc-v0.1.55",
+      "digest": "sha256:6de5f66544ef13123a15540b80b7d6c0fc596f7608813ce283524ddbcdfcb9ac",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "a6e6a036785ccdda74534b8d6151d420eb2de9bf3a1c6eb652ad082a630e3dba",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:6de5f66544ef13123a15540b80b7d6c0fc596f7608813ce283524ddbcdfcb9ac",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:6de5f66544ef13123a15540b80b7d6c0fc596f7608813ce283524ddbcdfcb9ac"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:6de5f66544ef13123a15540b80b7d6c0fc596f7608813ce283524ddbcdfcb9ac"
+      }
+    }
+  ]
+}
