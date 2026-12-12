@@ -1,5 +1,107 @@
 [
   {
+    "sourceSHA": "ac71b07e95be304ad65920fce567e246c7770589",
+    "beforeSHA": "8ee5031444d427236e9b06429f6f240cf15880ec",
+    "expectedServices": [
+      "payment-api",
+      "payspi-rpc"
+    ],
+    "publicationPolicy": {
+      "grayRequired": false,
+      "generation": 11
+    },
+    "schema": "cloudlinkpos.public-source-build/v1",
+    "sourceRepository": "sdbcbt/CloudLinkPOS",
+    "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+    "runID": "48953074435",
+    "attempt": "1",
+    "workflowSHA": "c901f15ce128e1566d73e71289822ec05591ebee",
+    "workflowPath": ".github/workflows/private-main.yml",
+    "path": "builds/ac71b07e95be304ad65920fce567e246c7770589/48953074435-1.json",
+    "receipts": [
+      {
+        "schema": "cloudlinkpos.public-full-build/v1",
+        "sourceRepository": "sdbcbt/CloudLinkPOS",
+        "sourceSHA": "ac71b07e95be304ad65920fce567e246c7770589",
+        "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+        "workflowSHA": "c901f15ce128e1566d73e71289822ec05591ebee",
+        "runID": "48953074435",
+        "attempt": "1",
+        "service": "payment-api",
+        "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+        "tag": "payment-api-v0.3.203",
+        "digest": "sha256:e4fd62fdb177c724626f224edc689e5b05e57add5cfafd0ac04e9b49a35405cf",
+        "tagPolicy": "version-and-latest-v1",
+        "metadataSHA256": "4f9492087a7138df8d5a11ecc632501828f2519e2505fd48f08568a30553e6d8",
+        "origin": {
+          "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+          "digest": "sha256:e4fd62fdb177c724626f224edc689e5b05e57add5cfafd0ac04e9b49a35405cf",
+          "privateEvidence": {
+            "authenticated_read": true,
+            "anonymous_pull_denied": true,
+            "image_digest": "sha256:e4fd62fdb177c724626f224edc689e5b05e57add5cfafd0ac04e9b49a35405cf"
+          }
+        },
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:e4fd62fdb177c724626f224edc689e5b05e57add5cfafd0ac04e9b49a35405cf"
+        }
+      }
+    ]
+  },
+  {
+    "sourceSHA": "ac71b07e95be304ad65920fce567e246c7770589",
+    "beforeSHA": "8ee5031444d427236e9b06429f6f240cf15880ec",
+    "expectedServices": [
+      "payment-api",
+      "payspi-rpc"
+    ],
+    "publicationPolicy": {
+      "grayRequired": false,
+      "generation": 11
+    },
+    "schema": "cloudlinkpos.public-source-build/v1",
+    "sourceRepository": "sdbcbt/CloudLinkPOS",
+    "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+    "runID": "48953074435",
+    "attempt": "1",
+    "workflowSHA": "c901f15ce128e1566d73e71289822ec05591ebee",
+    "workflowPath": ".github/workflows/private-main.yml",
+    "path": "builds/ac71b07e95be304ad65920fce567e246c7770589/48953074435-1.json",
+    "receipts": [
+      {
+        "schema": "cloudlinkpos.public-full-build/v1",
+        "sourceRepository": "sdbcbt/CloudLinkPOS",
+        "sourceSHA": "ac71b07e95be304ad65920fce567e246c7770589",
+        "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+        "workflowSHA": "c901f15ce128e1566d73e71289822ec05591ebee",
+        "runID": "48953074435",
+        "attempt": "1",
+        "service": "payspi-rpc",
+        "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+        "tag": "payspi-rpc-v0.1.15",
+        "digest": "sha256:350d37ae95bff063fa1afd8d5987200a7de8ab8297f0f4081be8ccc914c99b30",
+        "tagPolicy": "version-and-latest-v1",
+        "metadataSHA256": "a1b858ec9e1fd5873858995498ef6dd75b1329e098bbc16141d19c8eed19a300",
+        "origin": {
+          "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+          "digest": "sha256:350d37ae95bff063fa1afd8d5987200a7de8ab8297f0f4081be8ccc914c99b30",
+          "privateEvidence": {
+            "authenticated_read": true,
+            "anonymous_pull_denied": true,
+            "image_digest": "sha256:350d37ae95bff063fa1afd8d5987200a7de8ab8297f0f4081be8ccc914c99b30"
+          }
+        },
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:350d37ae95bff063fa1afd8d5987200a7de8ab8297f0f4081be8ccc914c99b30"
+        }
+      }
+    ]
+  },
+  {
     "sourceSHA": "d8e99a6e9889956b67ef2819d704747ec7e9a0ce",
     "beforeSHA": "842f15e2d80e24e6044ca7b666c93e70e7e4ebc9",
     "expectedServices": [
@@ -1819,62 +1921,6 @@
         "workflowSHA": "c901f15ce128e1566d73e71289822ec05591ebee",
         "runID": "48925032384",
         "attempt": "1",
-        "service": "payment-api",
-        "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
-        "tag": "payment-api-v0.3.195",
-        "digest": "sha256:68171bb93e9f099985c525a39e985dd441f778ed8de10d82bb28e686140c2dc9",
-        "tagPolicy": "version-and-latest-v1",
-        "metadataSHA256": "261fa7fbde75d7feb47c282df5ad784c794ce21e7a7dad0317317e99811b85c8",
-        "origin": {
-          "repository": "ghcr.io/sdbcbt/cloudlinkpos",
-          "digest": "sha256:68171bb93e9f099985c525a39e985dd441f778ed8de10d82bb28e686140c2dc9",
-          "privateEvidence": {
-            "authenticated_read": true,
-            "anonymous_pull_denied": true,
-            "image_digest": "sha256:68171bb93e9f099985c525a39e985dd441f778ed8de10d82bb28e686140c2dc9"
-          }
-        },
-        "privateEvidence": {
-          "authenticated_read": true,
-          "anonymous_pull_denied": true,
-          "image_digest": "sha256:68171bb93e9f099985c525a39e985dd441f778ed8de10d82bb28e686140c2dc9"
-        }
-      }
-    ]
-  },
-  {
-    "sourceSHA": "8683d546c03275760ee904611dccd6dd45feedd7",
-    "beforeSHA": "f3c2cdaa0ffee6ba475eea129dc1c755cc5ccacd",
-    "expectedServices": [
-      "order-rpc",
-      "payalipay-rpc",
-      "payment-api",
-      "payment-rpc",
-      "paysdbcbt-rpc",
-      "payshengpay-rpc",
-      "paywechat-rpc"
-    ],
-    "publicationPolicy": {
-      "grayRequired": false,
-      "generation": 11
-    },
-    "schema": "cloudlinkpos.public-source-build/v1",
-    "sourceRepository": "sdbcbt/CloudLinkPOS",
-    "buildRepository": "sdbcbt/CloudLinkPOS-CI",
-    "runID": "48925032384",
-    "attempt": "1",
-    "workflowSHA": "c901f15ce128e1566d73e71289822ec05591ebee",
-    "workflowPath": ".github/workflows/private-main.yml",
-    "path": "builds/8683d546c03275760ee904611dccd6dd45feedd7/48925032384-1.json",
-    "receipts": [
-      {
-        "schema": "cloudlinkpos.public-full-build/v1",
-        "sourceRepository": "sdbcbt/CloudLinkPOS",
-        "sourceSHA": "8683d546c03275760ee904611dccd6dd45feedd7",
-        "buildRepository": "sdbcbt/CloudLinkPOS-CI",
-        "workflowSHA": "c901f15ce128e1566d73e71289822ec05591ebee",
-        "runID": "48925032384",
-        "attempt": "1",
         "service": "paysdbcbt-rpc",
         "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
         "tag": "paysdbcbt-rpc-v0.1.47",
@@ -2677,67 +2723,6 @@
           "authenticated_read": true,
           "anonymous_pull_denied": true,
           "image_digest": "sha256:f74230c5a74b47ef8f14c596f00e61b1f2271fd187c2a3f85f2dfcdbe55a27e2"
-        }
-      }
-    ]
-  },
-  {
-    "sourceSHA": "a179c76186b79e3228016923e5aff9ac155a7573",
-    "beforeSHA": "026f5a863694615d8b53d06388722a9b67976068",
-    "expectedServices": [
-      "admin",
-      "applyment-api",
-      "applyment-rpc",
-      "payalipay-rpc",
-      "paycardspi-rpc",
-      "payment-api",
-      "payment-rpc",
-      "paysdbcbt-rpc",
-      "payshengpay-rpc",
-      "payspi-rpc",
-      "paywechat-rpc",
-      "payyeepay-rpc"
-    ],
-    "publicationPolicy": {
-      "grayRequired": false,
-      "generation": 11
-    },
-    "schema": "cloudlinkpos.public-source-build/v1",
-    "sourceRepository": "sdbcbt/CloudLinkPOS",
-    "buildRepository": "sdbcbt/CloudLinkPOS-CI",
-    "runID": "48921640248",
-    "attempt": "1",
-    "workflowSHA": "c901f15ce128e1566d73e71289822ec05591ebee",
-    "workflowPath": ".github/workflows/private-main.yml",
-    "path": "builds/a179c76186b79e3228016923e5aff9ac155a7573/48921640248-1.json",
-    "receipts": [
-      {
-        "schema": "cloudlinkpos.public-full-build/v1",
-        "sourceRepository": "sdbcbt/CloudLinkPOS",
-        "sourceSHA": "a179c76186b79e3228016923e5aff9ac155a7573",
-        "buildRepository": "sdbcbt/CloudLinkPOS-CI",
-        "workflowSHA": "c901f15ce128e1566d73e71289822ec05591ebee",
-        "runID": "48921640248",
-        "attempt": "1",
-        "service": "payspi-rpc",
-        "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
-        "tag": "payspi-rpc-v0.1.8",
-        "digest": "sha256:82062b4e293d655a51659c14b0be99447c0c52a380001fd2737d752564b06983",
-        "tagPolicy": "version-and-latest-v1",
-        "metadataSHA256": "6218301dfa127012e27b1b25ac148a30ee4930c6e1ac63fc489812ef3557b220",
-        "origin": {
-          "repository": "ghcr.io/sdbcbt/cloudlinkpos",
-          "digest": "sha256:82062b4e293d655a51659c14b0be99447c0c52a380001fd2737d752564b06983",
-          "privateEvidence": {
-            "authenticated_read": true,
-            "anonymous_pull_denied": true,
-            "image_digest": "sha256:82062b4e293d655a51659c14b0be99447c0c52a380001fd2737d752564b06983"
-          }
-        },
-        "privateEvidence": {
-          "authenticated_read": true,
-          "anonymous_pull_denied": true,
-          "image_digest": "sha256:82062b4e293d655a51659c14b0be99447c0c52a380001fd2737d752564b06983"
         }
       }
     ]
