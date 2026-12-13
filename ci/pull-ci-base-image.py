@@ -2,7 +2,6 @@
 """沿用固定源码的官方基镜像契约，入口不可用时仅切换同摘要的另一个官方来源。"""
 import argparse
 import contextlib
-import hashlib
 import importlib.util
 import io
 import json
@@ -19,11 +18,7 @@ PUBLIC_ERROR_CODES = frozenset({
     'BASE_PROFILE_INVALID', 'BASE_SOURCE_MODULE_INVALID', 'BASE_SOURCE_CONTRACT_INVALID',
     'BASE_INSPECT_INVALID', 'BASE_DIGEST_MISMATCH', 'BASE_PLATFORM_OR_INDEX_INVALID',
     'BASE_REMOTE_PURPOSE_INVALID', 'BASE_INDEX_VERIFICATION_FAILED', 'BASE_OFFICIAL_SOURCES_EXHAUSTED',
-    'BASE_PLATFORM_CHILD_INVALID',
 })
-INDEX_MEDIA_TYPES = ('application/vnd.oci.image.index.v1+json', 'application/vnd.docker.distribution.manifest.list.v2+json')
-MANIFEST_MEDIA_TYPES = ('application/vnd.oci.image.manifest.v1+json', 'application/vnd.docker.distribution.manifest.v2+json')
-DIGEST = re.compile(r'sha256:[0-9a-f]{64}')
 
 
 class IntegrityError(ValueError):
@@ -194,41 +189,6 @@ def prepare_verified(repo_root, profile, output):
             stream.write('base_image=' + image + '\n')
         return image
     raise ValueError('BASE_OFFICIAL_SOURCES_EXHAUSTED')
-
-
-def verify_platforms(image, platforms, stream=None):
-    """多架构构建前核对固定父索引：每个目标平台恰有一个子镜像，且子镜像实际配置就是该平台。
-
-    BuildKit 会按同一父摘要为各平台选择子镜像；此处仅做只读核验，不更换来源或摘要。
-    """
-    try:
-        repository, digest = image.split('@', 1)
-        repository = repository.rsplit(':', 1)[0]
-        source = 'dockerhub' if repository.startswith('docker.io/') else 'ecr'
-        raw = checked_command(source, 'platform-index', ['docker', 'buildx', 'imagetools', 'inspect', '--raw', image], 120, stream)
-        if 'sha256:' + hashlib.sha256(raw).hexdigest() != digest and raw.endswith(b'\n'):
-            raw = raw[:-1]
-        if not DIGEST.fullmatch(digest) or 'sha256:' + hashlib.sha256(raw).hexdigest() != digest:
-            raise IntegrityError('BASE_DIGEST_MISMATCH')
-        index = json.loads(raw)
-        if not isinstance(index, dict) or index.get('schemaVersion') != 2 or index.get('mediaType') not in INDEX_MEDIA_TYPES or not isinstance(index.get('manifests'), list):
-            raise IntegrityError('BASE_PLATFORM_CHILD_INVALID')
-        for platform in platforms:
-            os_name, architecture = platform.split('/', 1)
-            selected = [item for item in index['manifests'] if isinstance(item, dict) and isinstance(item.get('platform'), dict)
-                        and item['platform'].get('os') == os_name and item['platform'].get('architecture') == architecture]
-            if len(selected) != 1 or selected[0].get('mediaType') not in MANIFEST_MEDIA_TYPES or not isinstance(selected[0].get('digest'), str) or not DIGEST.fullmatch(selected[0]['digest']):
-                raise IntegrityError('BASE_PLATFORM_CHILD_INVALID')
-            child = repository + '@' + selected[0]['digest']
-            configuration = json.loads(checked_command(source, 'platform-config', ['docker', 'buildx', 'imagetools', 'inspect', '--format', '{{json .Image}}', child], 120, stream))
-            if not isinstance(configuration, dict) or configuration.get('os') != os_name or configuration.get('architecture') != architecture:
-                raise IntegrityError('BASE_PLATFORM_CHILD_INVALID')
-    except IntegrityError:
-        raise
-    except (json.JSONDecodeError, TypeError, ValueError, AttributeError):
-        raise IntegrityError('BASE_PLATFORM_CHILD_INVALID') from None
-    except (RuntimeError, OSError, subprocess.SubprocessError):
-        raise ValueError('BASE_INDEX_VERIFICATION_FAILED') from None
 
 
 def main():

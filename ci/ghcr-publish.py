@@ -35,24 +35,6 @@ def platform_name(descriptor):
     return None
 
 
-def index_children(manifest, platforms):
-    """多架构索引必须恰好包含要求的平台各一个子清单，不允许缺平台、重复平台或额外条目。"""
-    entries = manifest.get('manifests') if is_index(manifest) else None
-    if manifest.get('schemaVersion') != 2 or not isinstance(entries, list) or len(entries) != len(platforms):
-        raise ValueError('OCI_PLATFORM_INDEX_INVALID')
-    children = {}
-    for descriptor in entries:
-        name = platform_name(descriptor)
-        if (name not in platforms or name in children or descriptor.get('mediaType') not in MANIFEST_TYPES
-                or not isinstance(descriptor.get('digest'), str) or not DIGEST.fullmatch(descriptor['digest'])
-                or type(descriptor.get('size')) is not int or descriptor['size'] <= 0):
-            raise ValueError('OCI_PLATFORM_INDEX_INVALID')
-        children[name] = descriptor['digest']
-    if set(children) != set(platforms):
-        raise ValueError('OCI_PLATFORM_INDEX_INVALID')
-    return children
-
-
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args):
         return None
@@ -139,15 +121,6 @@ class Registry:
         elif not isinstance(manifest.get('layers'), list) or not isinstance(manifest.get('config'), dict):
             raise ValueError('GHCR_MANIFEST_INVALID')
         return raw
-
-    def verify_platform_image(self, reference, digest, platforms):
-        """核对多架构索引及每个平台子清单的原始摘要，返回索引原文与平台到子清单摘要的对应。"""
-        raw = self.verify_image(reference, digest)
-        children = index_children(json.loads(raw), platforms)
-        for child in children.values():
-            if is_index(json.loads(self.verify_image(child, child))):
-                raise ValueError('OCI_PLATFORM_INDEX_INVALID')
-        return raw, children
 
     def prove_private(self, digest):
         self.verify_image(digest, digest)

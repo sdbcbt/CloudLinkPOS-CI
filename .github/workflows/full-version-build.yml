@@ -37,7 +37,7 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       has_services: ${{ steps.plan.outputs.has_services }}
-      # 固定源码声明的整批镜像平台：linux/amd64 或 linux/amd64,linux/arm64；构建与 latest 推进按此核对，不允许同批混合。
+      # 整批镜像平台固定 linux/amd64；构建、latest 推进与收据逐项核对，其他值视为新旧工作流交叉并停止。
       platforms: ${{ steps.plan.outputs.platforms }}
     steps:
       - name: 核验派发者为通知机器人
