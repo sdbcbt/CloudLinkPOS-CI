@@ -37,6 +37,8 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       has_services: ${{ steps.plan.outputs.has_services }}
+      # 固定源码声明的整批镜像平台：linux/amd64 或 linux/amd64,linux/arm64；构建与 latest 推进按此核对，不允许同批混合。
+      platforms: ${{ steps.plan.outputs.platforms }}
     steps:
       - name: 核验派发者为通知机器人
         # 发布与检查只接受私库 Webhook → Cloudflare Worker 的通知机器人派发（2026-11-12 用户决定），
@@ -114,6 +116,7 @@ jobs:
     env:
       SOURCE_SHA: ${{ inputs.source_sha }}
       BUILD_SERVICE: ${{ matrix.service }}
+      EXPECTED_PLATFORMS: ${{ needs.plan.outputs.platforms }}
       DOCKER_BUILD_RECORD_UPLOAD: 'false'
       DOCKER_BUILD_SUMMARY: 'false'
     steps:
@@ -234,9 +237,11 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ inputs.source_sha }}
           EXPECTED_MATRIX: ${{ needs.plan.outputs.matrix }}
+          EXPECTED_PLATFORMS: ${{ needs.plan.outputs.platforms }}
         run: python3 automation/ci/ghcr-delivery.py --finalize
       - name: 保存公开构建收据供发布服务读取
         if: inputs.publish_receipts
         env:
           RECEIPT_TOKEN: ${{ github.token }}
+          EXPECTED_PLATFORMS: ${{ needs.plan.outputs.platforms }}
         run: python3 automation/ci/publish-receipts.py

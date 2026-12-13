@@ -10,6 +10,32 @@ import urllib.request
 REPO = 'sdbcbt/CloudLinkPOS-CI'
 BRANCH = 'source-build-receipts'
 IMAGE = 'registry.cloudlinkpos.com/sdbcbt/cloudlinkpos'
+PLATFORMS = ['linux/amd64', 'linux/arm64']
+DIGEST = 'sha256:[0-9a-f]{64}'
+
+
+def plan_platforms(plan, env):
+    """计划中的 imagePlatforms 与工作流计划输出必须一致；缺省为旧单架构批次。"""
+    value = plan.get('imagePlatforms')
+    expected = env.get('EXPECTED_PLATFORMS', '') or 'linux/amd64'
+    if value is None and expected == 'linux/amd64':
+        return None
+    if value != PLATFORMS or expected != ','.join(PLATFORMS):
+        raise ValueError('构建计划的镜像平台无效')
+    return value
+
+
+def receipt_platforms(item, platforms):
+    """多架构批次每个服务都必须有两个平台各自的子清单摘要；单架构批次不得出现该字段。"""
+    value = item.get('platforms')
+    if platforms is None:
+        if 'platforms' in item:
+            raise ValueError('单架构批次不应包含平台摘要')
+        return None
+    if (not isinstance(value, dict) or sorted(value) != platforms or len(set(value.values())) != len(platforms)
+            or any(not isinstance(child, str) or not re.fullmatch(DIGEST, child) or child == item['digest'] for child in value.values())):
+        raise ValueError('多架构平台摘要无效')
+    return {platform: value[platform] for platform in platforms}
 
 
 def api(method, path, value=None):
@@ -35,6 +61,7 @@ def build_batch(folder, env):
         raise ValueError('构建计划来源或服务范围无效')
     if type(policy.get('grayRequired')) is not bool or type(policy.get('generation')) is not int or policy['generation'] < 1:
         raise ValueError('发布策略未绑定')
+    platforms = plan_platforms(plan, env)
     receipts = {}
     for path in folder.rglob('*.json'):
         if path == plans[0]:
@@ -54,9 +81,15 @@ def build_batch(folder, env):
         receipts[name] = {key: item[key] for key in ('schema', 'sourceRepository', 'sourceSHA', 'buildRepository', 'workflowSHA', 'runID', 'attempt', 'service', 'repository', 'tag', 'digest', 'tagPolicy', 'metadataSHA256')}
         receipts[name]['origin'] = {'repository': origin['repository'], 'digest': origin['digest'], 'privateEvidence': {key: origin_evidence[key] for key in ('authenticated_read', 'anonymous_pull_denied', 'image_digest')}}
         receipts[name]['privateEvidence'] = {key: evidence[key] for key in ('authenticated_read', 'anonymous_pull_denied', 'image_digest')}
+        children = receipt_platforms(item, platforms)
+        if children:
+            receipts[name]['platforms'] = children
     if set(receipts) != set(names):
         raise ValueError('选定服务的成功收据未齐')
-    return dict(sourceSHA=plan['sourceSHA'], beforeSHA=plan['beforeSHA'], expectedServices=names, publicationPolicy={'grayRequired': policy['grayRequired'], 'generation': policy['generation']}, schema='cloudlinkpos.public-source-build/v1', sourceRepository='sdbcbt/CloudLinkPOS', buildRepository=REPO, runID=env['GITHUB_RUN_ID'], attempt=env['GITHUB_RUN_ATTEMPT'], workflowSHA=env['GITHUB_SHA'], workflowPath='.github/workflows/private-main.yml', receipts=[receipts[name] for name in sorted(receipts)])
+    batch = dict(sourceSHA=plan['sourceSHA'], beforeSHA=plan['beforeSHA'], expectedServices=names, publicationPolicy={'grayRequired': policy['grayRequired'], 'generation': policy['generation']}, schema='cloudlinkpos.public-source-build/v1', sourceRepository='sdbcbt/CloudLinkPOS', buildRepository=REPO, runID=env['GITHUB_RUN_ID'], attempt=env['GITHUB_RUN_ATTEMPT'], workflowSHA=env['GITHUB_SHA'], workflowPath='.github/workflows/private-main.yml', receipts=[receipts[name] for name in sorted(receipts)])
+    if platforms:
+        batch['imagePlatforms'] = platforms
+    return batch
 
 
 def partial_selection(folder):

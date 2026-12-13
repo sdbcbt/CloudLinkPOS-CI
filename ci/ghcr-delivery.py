@@ -60,15 +60,50 @@ def verify_manifest(reference, digest, raw, token):
         raise ValueError('OCI_DELIVERY_READBACK_FAILED')
 
 
-def verify(version, digest, raw):
+def read_manifest(digest, token):
+    """经生产入口按摘要读取清单原文并核对摘要。"""
+    status, headers, raw = request('/manifests/' + digest, token=token)
+    if status != 200 or headers.get('Docker-Content-Digest') != digest or 'sha256:' + hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError('OCI_DELIVERY_READBACK_FAILED')
+    return raw
+
+
+def verify_platform_config(config, platform, version, token):
+    """经生产入口读取子镜像配置，核对实际 os/architecture 与正式版本标签，作为该架构的实证。"""
+    status, _, body = request('/blobs/' + config['digest'], token=token)
+    if status != 200 or 'sha256:' + hashlib.sha256(body).hexdigest() != config['digest']:
+        raise ValueError('OCI_PLATFORM_CONFIG_UNVERIFIED')
+    value = json.loads(body)
+    labels = ((value.get('config') if isinstance(value, dict) else None) or {}).get('Labels') or {}
+    if not isinstance(value, dict) or f"{value.get('os')}/{value.get('architecture')}" != platform or labels.get('io.cloudlinkpos.release-tag') != version:
+        raise ValueError('OCI_PLATFORM_CONFIG_MISMATCH')
+
+
+def verify(version, digest, raw, platforms=None):
+    """核验生产入口回读；platforms 给出时必须是恰好包含这些平台的多架构索引，逐个子清单核验。"""
     if not DIGEST.fullmatch(digest) or 'sha256:' + hashlib.sha256(raw).hexdigest() != digest:
         raise ValueError('OCI_ORIGIN_MANIFEST_DIGEST_MISMATCH')
     token = SOURCE.pull_token()
     path = '/manifests/' + digest
     verify_manifest(digest, digest, raw, token)
     verify_manifest(version, digest, raw, token)
-    manifest = json.loads(raw)
-    unique = {item['digest']: item for item in [manifest['config'], *manifest['layers']]}
+    top = json.loads(raw)
+    if platforms:
+        children = SOURCE.GHCR.index_children(top, platforms)
+        manifests = [(platform, json.loads(read_manifest(child, token))) for platform, child in sorted(children.items())]
+    elif SOURCE.GHCR.is_index(top):
+        # 未声明多架构的批次不接受索引，避免把未核验的平台集合当作单架构正式版本。
+        raise ValueError('OCI_PLATFORM_INDEX_UNEXPECTED')
+    else:
+        manifests = [(None, top)]
+    unique = {}
+    for platform, manifest in manifests:
+        if SOURCE.GHCR.is_index(manifest) or not isinstance(manifest.get('layers'), list) or not isinstance(manifest.get('config'), dict):
+            raise ValueError('OCI_BLOB_DESCRIPTOR_INVALID')
+        for item in [manifest['config'], *manifest['layers']]:
+            unique[item['digest']] = item
+        if platform:
+            verify_platform_config(manifest['config'], platform, version, token)
     for layer_digest, item in unique.items():
         if not DIGEST.fullmatch(layer_digest) or type(item['size']) is not int or item['size'] < 0:
             raise ValueError('OCI_BLOB_DESCRIPTOR_INVALID')
@@ -82,8 +117,30 @@ def verify(version, digest, raw):
     return {'authenticated_read': True, 'anonymous_pull_denied': True, 'image_digest': digest}
 
 
+def expected_platforms(env):
+    """计划阶段按固定源码确定的整批平台；未提供或单架构时沿用旧收据格式。"""
+    value = env.get('EXPECTED_PLATFORMS', '') or 'linux/amd64'
+    if value == 'linux/amd64':
+        return None
+    platforms = tuple(value.split(','))
+    if platforms != ('linux/amd64', 'linux/arm64'):
+        raise ValueError('OCI_DELIVERY_PLATFORMS_INVALID')
+    return platforms
+
+
+def receipt_platforms_valid(item, platforms):
+    """多架构批次每个服务都必须带齐两个平台的子清单摘要；单架构批次不得出现平台字段。"""
+    value = item.get('platforms')
+    if platforms is None:
+        return 'platforms' not in item
+    return (isinstance(value, dict) and tuple(sorted(value)) == platforms
+            and all(isinstance(child, str) and DIGEST.fullmatch(child) and child != item['digest'] for child in value.values())
+            and len(set(value.values())) == len(platforms))
+
+
 def verify_batch(folder, env):
     names = {item['service'] for item in json.loads(env['EXPECTED_MATRIX'])['include']}
+    platforms = expected_platforms(env)
     receipts = {}
     for path in folder.glob('*.json'):
         if path.name == 'source-build-plan.json':
@@ -94,7 +151,7 @@ def verify_batch(folder, env):
                 or item['sourceSHA'] != env['SOURCE_SHA'] or item['workflowSHA'] != env['GITHUB_SHA']
                 or item['runID'] != env['GITHUB_RUN_ID'] or item['attempt'] != env['GITHUB_RUN_ATTEMPT']
                 or not re.fullmatch(re.escape(name) + r'-v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}', tag)
-                or not DIGEST.fullmatch(digest)):
+                or not DIGEST.fullmatch(digest) or not receipt_platforms_valid(item, platforms)):
             raise ValueError('OCI_DELIVERY_BATCH_INVALID')
         receipts[name] = (name, tag, digest)
     if not names or names != receipts.keys():
@@ -125,9 +182,8 @@ def prepare_promotion(entry, token):
     reference = service + '-latest'
     previous, previous_raw = latest_manifest(client, reference)
     if previous and previous != digest:
-        config = json.loads(previous_raw)['config']['digest']
-        if not DIGEST.fullmatch(config):
-            raise ValueError('GHCR_LATEST_CONFIG_INVALID')
+        # 旧 latest 可能是单架构清单，也可能已是多架构索引；索引按 amd64 子清单读取同一版本标签。
+        config = SOURCE.GHCR.config_digest(client, previous_raw)
         status, _, body = request('/blobs/' + config, token=token)
         if status != 200 or 'sha256:' + hashlib.sha256(body).hexdigest() != config:
             raise ValueError('GHCR_LATEST_CONFIG_UNVERIFIED')
