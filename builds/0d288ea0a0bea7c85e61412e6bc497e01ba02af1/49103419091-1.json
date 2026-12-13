@@ -1,0 +1,49 @@
+{
+  "sourceSHA": "0d288ea0a0bea7c85e61412e6bc497e01ba02af1",
+  "beforeSHA": "f50d275818e8a0d1bfc0e187361490a4854c6842",
+  "expectedServices": [
+    "iot-rpc"
+  ],
+  "publicationPolicy": {
+    "grayRequired": false,
+    "generation": 11
+  },
+  "schema": "cloudlinkpos.public-source-build/v1",
+  "sourceRepository": "sdbcbt/CloudLinkPOS",
+  "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+  "runID": "49103419091",
+  "attempt": "1",
+  "workflowSHA": "c901f15ce128e1566d73e71289822ec05591ebee",
+  "workflowPath": ".github/workflows/private-main.yml",
+  "receipts": [
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "0d288ea0a0bea7c85e61412e6bc497e01ba02af1",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "c901f15ce128e1566d73e71289822ec05591ebee",
+      "runID": "49103419091",
+      "attempt": "1",
+      "service": "iot-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "iot-rpc-v0.3.88",
+      "digest": "sha256:493765301cf4eb645961f2901e4620054a5c40fff088d424f549701a120d7e34",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "498662322bc901e94144c0865a41ef172678d005e8925c906ff32204e83821b5",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:493765301cf4eb645961f2901e4620054a5c40fff088d424f549701a120d7e34",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:493765301cf4eb645961f2901e4620054a5c40fff088d424f549701a120d7e34"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:493765301cf4eb645961f2901e4620054a5c40fff088d424f549701a120d7e34"
+      }
+    }
+  ]
+}

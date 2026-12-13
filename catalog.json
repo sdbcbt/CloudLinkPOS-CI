@@ -1,5 +1,55 @@
 [
   {
+    "sourceSHA": "0d288ea0a0bea7c85e61412e6bc497e01ba02af1",
+    "beforeSHA": "f50d275818e8a0d1bfc0e187361490a4854c6842",
+    "expectedServices": [
+      "iot-rpc"
+    ],
+    "publicationPolicy": {
+      "grayRequired": false,
+      "generation": 11
+    },
+    "schema": "cloudlinkpos.public-source-build/v1",
+    "sourceRepository": "sdbcbt/CloudLinkPOS",
+    "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+    "runID": "49103419091",
+    "attempt": "1",
+    "workflowSHA": "c901f15ce128e1566d73e71289822ec05591ebee",
+    "workflowPath": ".github/workflows/private-main.yml",
+    "path": "builds/0d288ea0a0bea7c85e61412e6bc497e01ba02af1/49103419091-1.json",
+    "receipts": [
+      {
+        "schema": "cloudlinkpos.public-full-build/v1",
+        "sourceRepository": "sdbcbt/CloudLinkPOS",
+        "sourceSHA": "0d288ea0a0bea7c85e61412e6bc497e01ba02af1",
+        "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+        "workflowSHA": "c901f15ce128e1566d73e71289822ec05591ebee",
+        "runID": "49103419091",
+        "attempt": "1",
+        "service": "iot-rpc",
+        "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+        "tag": "iot-rpc-v0.3.88",
+        "digest": "sha256:493765301cf4eb645961f2901e4620054a5c40fff088d424f549701a120d7e34",
+        "tagPolicy": "version-and-latest-v1",
+        "metadataSHA256": "498662322bc901e94144c0865a41ef172678d005e8925c906ff32204e83821b5",
+        "origin": {
+          "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+          "digest": "sha256:493765301cf4eb645961f2901e4620054a5c40fff088d424f549701a120d7e34",
+          "privateEvidence": {
+            "authenticated_read": true,
+            "anonymous_pull_denied": true,
+            "image_digest": "sha256:493765301cf4eb645961f2901e4620054a5c40fff088d424f549701a120d7e34"
+          }
+        },
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:493765301cf4eb645961f2901e4620054a5c40fff088d424f549701a120d7e34"
+        }
+      }
+    ]
+  },
+  {
     "sourceSHA": "f50d275818e8a0d1bfc0e187361490a4854c6842",
     "beforeSHA": "264a3232553e4d22114422e19a441788107cfaee",
     "expectedServices": [
@@ -9473,125 +9523,6 @@
           "authenticated_read": true,
           "anonymous_pull_denied": true,
           "image_digest": "sha256:91cd365e572ff92bf650f51f1994efdd52120be85767dea6ae7eab4538008845"
-        }
-      }
-    ]
-  },
-  {
-    "sourceSHA": "043ac1ed285a0a6389b062eaf4fb76566782db4c",
-    "beforeSHA": "cc633d091897d64c155af00163cd68e8f465d31f",
-    "expectedServices": [
-      "admin",
-      "ai-api",
-      "ai-rpc",
-      "applyment-api",
-      "applyment-rpc",
-      "auditlog-api",
-      "auditlog-rpc",
-      "cert-api",
-      "cert-rpc",
-      "cloudsync-api",
-      "dailysettle-api",
-      "dailysettle-rpc",
-      "document-api",
-      "document-rpc",
-      "employee-api",
-      "employee-rpc",
-      "feature-api",
-      "feature-rpc",
-      "file-api",
-      "file-rpc",
-      "finance-api",
-      "gateway",
-      "grayconfig-api",
-      "inventory-api",
-      "inventory-rpc",
-      "invoice-api",
-      "invoice-rpc",
-      "iot-api",
-      "iot-rpc",
-      "job",
-      "member-api",
-      "member-rpc",
-      "notification-api",
-      "notification-rpc",
-      "order-api",
-      "order-rpc",
-      "organization-api",
-      "organization-rpc",
-      "orgrole-rpc",
-      "payalipay-rpc",
-      "paycardspi-rpc",
-      "payment-api",
-      "payment-rpc",
-      "paysdbcbt-rpc",
-      "payshengpay-rpc",
-      "payspi-rpc",
-      "paywechat-rpc",
-      "payyeepay-rpc",
-      "permission-api",
-      "permission-rpc",
-      "platformwallet-api",
-      "platformwallet-rpc",
-      "pricing-api",
-      "pricing-rpc",
-      "product-api",
-      "product-rpc",
-      "promotion-api",
-      "promotion-rpc",
-      "report-api",
-      "report-rpc",
-      "role-api",
-      "scheduler",
-      "seed-routes",
-      "user-api",
-      "user-rpc",
-      "userrole-rpc",
-      "wallet-api",
-      "wallet-rpc",
-      "wechat-api",
-      "wechat-rpc"
-    ],
-    "publicationPolicy": {
-      "grayRequired": false,
-      "generation": 11
-    },
-    "schema": "cloudlinkpos.public-source-build/v1",
-    "sourceRepository": "sdbcbt/CloudLinkPOS",
-    "buildRepository": "sdbcbt/CloudLinkPOS-CI",
-    "runID": "49051056051",
-    "attempt": "1",
-    "workflowSHA": "c901f15ce128e1566d73e71289822ec05591ebee",
-    "workflowPath": ".github/workflows/private-main.yml",
-    "path": "builds/043ac1ed285a0a6389b062eaf4fb76566782db4c/49051056051-1.json",
-    "receipts": [
-      {
-        "schema": "cloudlinkpos.public-full-build/v1",
-        "sourceRepository": "sdbcbt/CloudLinkPOS",
-        "sourceSHA": "043ac1ed285a0a6389b062eaf4fb76566782db4c",
-        "buildRepository": "sdbcbt/CloudLinkPOS-CI",
-        "workflowSHA": "c901f15ce128e1566d73e71289822ec05591ebee",
-        "runID": "49051056051",
-        "attempt": "1",
-        "service": "iot-rpc",
-        "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
-        "tag": "iot-rpc-v0.3.86",
-        "digest": "sha256:2be5387126e33405f4dc7dd30cb64db1c03b0b06200cbb7a2ed72b1d10e929ec",
-        "tagPolicy": "version-and-latest-v1",
-        "metadataSHA256": "0c567226b4b1e7b5229e919714cc1b48de2463a894356106d6087ead6f181fd7",
-        "origin": {
-          "repository": "ghcr.io/sdbcbt/cloudlinkpos",
-          "digest": "sha256:2be5387126e33405f4dc7dd30cb64db1c03b0b06200cbb7a2ed72b1d10e929ec",
-          "privateEvidence": {
-            "authenticated_read": true,
-            "anonymous_pull_denied": true,
-            "image_digest": "sha256:2be5387126e33405f4dc7dd30cb64db1c03b0b06200cbb7a2ed72b1d10e929ec"
-          }
-        },
-        "privateEvidence": {
-          "authenticated_read": true,
-          "anonymous_pull_denied": true,
-          "image_digest": "sha256:2be5387126e33405f4dc7dd30cb64db1c03b0b06200cbb7a2ed72b1d10e929ec"
         }
       }
     ]
