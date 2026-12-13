@@ -142,6 +142,38 @@ class Artifacts(unittest.TestCase):
         self.assertRegex(BUILD.BUILDKIT_IMAGE, r'@sha256:[0-9a-f]{64}$')
         self.assertRegex(BUILD.BINFMT_IMAGE, r'@sha256:[0-9a-f]{64}$')
 
+    def test_private_docker_config_uses_workflow_pinned_buildx(self):
+        with tempfile.TemporaryDirectory() as directory:
+            home, config = Path(directory) / 'home', Path(directory) / 'docker'
+            env = {'DOCKER_CONFIG': str(config)}
+            with self.assertRaisesRegex(ValueError, 'BUILDX_PINNED_UNAVAILABLE'):
+                BUILD.pin_buildx(env, home)
+            plugin = home / '.docker/cli-plugins/docker-buildx'
+            plugin.parent.mkdir(parents=True)
+            plugin.write_text('#!/bin/sh\n')
+            with patch.object(BUILD, 'run', return_value=b'github.com/docker/buildx v0.20.1 de56a3c\n'):
+                BUILD.pin_buildx(env, home)
+            self.assertEqual((config / 'cli-plugins/docker-buildx').resolve(), plugin.resolve())
+            with patch.object(BUILD, 'run', return_value=b'github.com/docker/buildx v0.30.0 abc\n'), self.assertRaisesRegex(ValueError, 'BUILDX_PINNED_VERSION_MISMATCH'):
+                BUILD.pin_buildx(env, home)
+
+    def test_arm64_emulator_must_be_enabled_with_fixed_interpreter(self):
+        class Handler:
+            def __init__(self, text):
+                self.text = text
+            def is_file(self):
+                return self.text is not None
+            def read_text(self):
+                return self.text
+        for text, ok in (('enabled\ninterpreter /usr/bin/qemu-aarch64\nflags: POCF\n', True), ('enabled\nflags: OC\n', False), ('disabled\nflags: F\n', False), (None, False)):
+            with self.subTest(text=text), patch.object(BUILD, 'pin_buildx'), patch.object(BUILD, 'remove_builder'), patch.object(BUILD, 'run') as run, patch.object(BUILD, 'Path', side_effect=lambda value: Handler(text)):
+                if ok:
+                    BUILD.prepare_multiarch_builder('b', {})
+                    self.assertIn('--bootstrap', run.call_args_list[-1].args[0])
+                else:
+                    with self.assertRaisesRegex(ValueError, 'BINFMT_ARM64_UNAVAILABLE'):
+                        BUILD.prepare_multiarch_builder('b', {})
+
     def test_pushed_digest_comes_from_buildx_metadata(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'm.json'
@@ -274,9 +306,19 @@ class Delivery(unittest.TestCase):
         newer = config('linux/amd64', 'user-api-v1.2.9')
         self.children['linux/amd64'] = (json.dumps({'schemaVersion': 2, 'mediaType': OCI_MANIFEST, 'config': {'digest': sha(newer), 'size': len(newer)}, 'layers': []}).encode(), newer, None)
         latest_raw = index([(platform, value[0]) for platform, value in self.children.items()])
-        client = SimpleNamespace(verify_image=lambda reference, digest: self.children['linux/amd64'][0] if reference == digest == sha(self.children['linux/amd64'][0]) else b'new')
+        current = self.raw
+        client = SimpleNamespace(verify_image=lambda reference, digest: self.children['linux/amd64'][0] if reference == digest == sha(self.children['linux/amd64'][0]) else current)
         with patch.object(DELIVERY.SOURCE.GHCR, 'Registry', return_value=client), patch.object(DELIVERY, 'latest_manifest', return_value=(sha(latest_raw), latest_raw)), patch.object(DELIVERY, 'request', return_value=(200, {}, newer)):
             self.assertEqual(DELIVERY.prepare_promotion(('user-api', 'user-api-v1.2.4', self.digest), 'oidc'), ('user-api', None, 'user-api-v1.2.9', sha(latest_raw)))
+
+
+    def test_single_platform_rebuild_never_replaces_multiarch_latest(self):
+        legacy, _, _ = child('linux/amd64', 'user-api-v1.2.99')
+        latest_raw = self.raw
+        client = SimpleNamespace(verify_image=lambda reference, digest: legacy)
+        with patch.object(DELIVERY.SOURCE.GHCR, 'Registry', return_value=client), patch.object(DELIVERY, 'latest_manifest', return_value=(sha(latest_raw), latest_raw)), patch.object(DELIVERY, 'request') as request:
+            self.assertEqual(DELIVERY.prepare_promotion(('user-api', 'user-api-v1.2.99', sha(legacy)), 'oidc')[1], None)
+        request.assert_not_called()
 
 
 class Receipts(unittest.TestCase):

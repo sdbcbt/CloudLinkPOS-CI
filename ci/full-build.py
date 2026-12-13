@@ -33,6 +33,8 @@ LEGACY_PLATFORMS = ('linux/amd64',)
 # Go 二进制由私库脚本交叉编译，不在模拟器中编译。
 BUILDKIT_IMAGE = 'docker.io/moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c'
 BINFMT_IMAGE = 'docker.io/tonistiigi/binfmt:qemu-v10.2.3@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0'
+# 与工作流 docker/setup-buildx-action 固定的版本一致；多架构构建在私有 DOCKER_CONFIG 下也必须使用它。
+BUILDX_VERSION = 'v0.20.1'
 # ELF e_machine：x86-64 为 62，AArch64 为 183。
 ELF_MACHINES = {'linux/amd64': 62, 'linux/arm64': 183}
 
@@ -155,12 +157,31 @@ def verify_platform_artifacts(output, metadata, platforms):
 
 def prepare_multiarch_builder(name, env):
     """注册 arm64 模拟器并创建固定版本的 BuildKit 容器构建器；构建器状态放在本任务私有的 DOCKER_CONFIG 下。"""
+    pin_buildx(env)
     remove_builder(name, env)
     run(['docker', 'run', '--privileged', '--rm', BINFMT_IMAGE, '--install', 'arm64'], env=env, timeout=5 * 60, show_error=True)
     handler = Path('/proc/sys/fs/binfmt_misc/qemu-aarch64')
-    if not handler.is_file() or 'enabled' not in handler.read_text().splitlines()[:1]:
+    lines = handler.read_text().splitlines() if handler.is_file() else []
+    # F 标志让解释器在注册时固定打开，BuildKit 容器内无需看到宿主路径；缺少时 arm64 RUN 会失败。
+    flags = next((line.split(':', 1)[1].strip() for line in lines if line.startswith('flags:')), '')
+    if lines[:1] != ['enabled'] or 'F' not in flags:
         raise ValueError('BINFMT_ARM64_UNAVAILABLE')
     run(['docker', 'buildx', 'create', '--name', name, '--driver', 'docker-container', '--driver-opt', 'image=' + BUILDKIT_IMAGE, '--bootstrap'], env=env, timeout=5 * 60, show_error=True)
+
+
+def pin_buildx(env, home=None):
+    """私有 DOCKER_CONFIG 不会继承 ~/.docker/cli-plugins；链接工作流已安装的固定 buildx 并核对版本，不使用 Runner 自带版本。"""
+    source = Path(home or Path.home()) / '.docker/cli-plugins/docker-buildx'
+    if not source.is_file():
+        raise ValueError('BUILDX_PINNED_UNAVAILABLE')
+    plugins = Path(env['DOCKER_CONFIG']) / 'cli-plugins'
+    plugins.mkdir(parents=True, exist_ok=True)
+    target = plugins / 'docker-buildx'
+    if not target.exists():
+        target.symlink_to(source.resolve())
+    version = run(['docker', 'buildx', 'version'], env=env, timeout=60).decode().split()
+    if len(version) < 2 or version[1] != BUILDX_VERSION:
+        raise ValueError('BUILDX_PINNED_VERSION_MISMATCH')
 
 
 def remove_builder(name, env):

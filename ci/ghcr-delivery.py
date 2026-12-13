@@ -181,6 +181,9 @@ def prepare_promotion(entry, token):
     raw = client.verify_image(version, digest)
     reference = service + '-latest'
     previous, previous_raw = latest_manifest(client, reference)
+    if previous and previous != digest and SOURCE.GHCR.is_index(json.loads(previous_raw)) and not SOURCE.GHCR.is_index(json.loads(raw)):
+        # latest 已是多架构索引时，重跑旧固定源码产生的单架构版本不得把 latest 退回单架构，arm64 测试集群仍按索引拉取。
+        return service, None, '多架构索引', previous
     if previous and previous != digest:
         # 旧 latest 可能是单架构清单，也可能已是多架构索引；索引按 amd64 子清单读取同一版本标签。
         config = SOURCE.GHCR.config_digest(client, previous_raw)
