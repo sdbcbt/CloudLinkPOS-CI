@@ -25,6 +25,20 @@ DEPLOY_BRANCH = 'fleet-deploy-do-not-delete'
 DEPLOY_MANIFEST = ROOT.parent / 'fleet-deploy-manifest.yaml'
 
 
+# 多架构：同一正式版本以一个 OCI 索引发布 linux/amd64 与 linux/arm64，原生产与 arm64 测试集群按同一摘要原生拉取。
+# 仅当固定源码的私库上下文脚本声明 CI_IMAGE_PLATFORMS 时启用；未声明的旧固定源码保持单架构旧流程与旧收据格式。
+PLATFORMS = ('linux/amd64', 'linux/arm64')
+LEGACY_PLATFORMS = ('linux/amd64',)
+# 构建工具镜像固定摘要：BuildKit 容器驱动负责多平台导出，binfmt 只为运行阶段的 RUN 指令注册 arm64 模拟器；
+# Go 二进制由私库脚本交叉编译，不在模拟器中编译。
+BUILDKIT_IMAGE = 'docker.io/moby/buildkit:v0.35.2@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c'
+BINFMT_IMAGE = 'docker.io/tonistiigi/binfmt:qemu-v10.2.3@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0'
+# 与工作流 docker/setup-buildx-action 固定的版本一致；多架构构建在私有 DOCKER_CONFIG 下也必须使用它。
+BUILDX_VERSION = 'v0.20.1'
+# ELF e_machine：x86-64 为 62，AArch64 为 183。
+ELF_MACHINES = {'linux/amd64': 62, 'linux/arm64': 183}
+
+
 # 推送前的网络步骤（读源码、读私库标签、拉基础镜像、编译）遇到偶发网络故障时重试。
 RETRY_ATTEMPTS = 2  # 总共最多 2 次：失败后只再试 1 次
 RETRY_WAIT_SECONDS = 30
@@ -98,6 +112,95 @@ def module(name, path):
     spec = importlib.util.spec_from_file_location(name, path)
     value = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(value)
+    return value
+
+
+def source_platforms(catalog):
+    """由固定源码决定整批平台：声明了 CI_IMAGE_PLATFORMS 的源码必须是完整双架构，部分声明一律拒绝。"""
+    declared = getattr(catalog, 'CI_IMAGE_PLATFORMS', None)
+    if declared is None:
+        return LEGACY_PLATFORMS
+    if tuple(declared) != PLATFORMS or not callable(getattr(catalog, 'parse_platforms', None)):
+        raise ValueError('SOURCE_PLATFORM_CONTRACT_INVALID')
+    return PLATFORMS
+
+
+def planned_platforms(catalog):
+    """构建任务重新读取固定源码的平台声明，必须与计划阶段输出一致，避免同批出现单双架构混合。"""
+    platforms = source_platforms(catalog)
+    if ','.join(platforms) != os.environ.get('EXPECTED_PLATFORMS', ''):
+        raise ValueError('PLATFORM_PLAN_MISMATCH')
+    return platforms
+
+
+def elf_machine(path):
+    header = path.read_bytes()[:20]
+    # 64 位小端 ELF 可执行文件或位置无关可执行文件。
+    if len(header) < 20 or header[:4] != b'\x7fELF' or header[4] != 2 or header[5] != 1 or int.from_bytes(header[16:18], 'little') not in (2, 3):
+        raise ValueError('ARTIFACT_ELF_INVALID')
+    return int.from_bytes(header[18:20], 'little')
+
+
+def verify_platform_artifacts(output, metadata, platforms):
+    """后端上下文必须为每个平台各带一个对应架构的二进制，并与上下文元数据中的摘要一致。"""
+    expected = metadata.get('binary_sha256_by_platform')
+    if metadata.get('platforms') != list(platforms) or not isinstance(expected, dict) or set(expected) != set(platforms):
+        raise ValueError('ARTIFACT_PLATFORMS_INVALID')
+    for platform in platforms:
+        folder = output / 'context/artifacts' / platform.split('/', 1)[1]
+        files = [path for path in folder.iterdir()] if folder.is_dir() and not folder.is_symlink() else []
+        if len(files) != 1 or files[0].is_symlink() or not files[0].is_file():
+            raise ValueError('ARTIFACT_PLATFORMS_INVALID')
+        if hashlib.sha256(files[0].read_bytes()).hexdigest() != expected[platform] or elf_machine(files[0]) != ELF_MACHINES[platform]:
+            raise ValueError('ARTIFACT_ARCHITECTURE_MISMATCH')
+
+
+def prepare_multiarch_builder(name, env):
+    """注册 arm64 模拟器并创建固定版本的 BuildKit 容器构建器；构建器状态放在本任务私有的 DOCKER_CONFIG 下。"""
+    pin_buildx(env)
+    remove_builder(name, env)
+    run(['docker', 'run', '--privileged', '--rm', BINFMT_IMAGE, '--install', 'arm64'], env=env, timeout=5 * 60, show_error=True)
+    handler = Path('/proc/sys/fs/binfmt_misc/qemu-aarch64')
+    lines = handler.read_text().splitlines() if handler.is_file() else []
+    # F 标志让解释器在注册时固定打开，BuildKit 容器内无需看到宿主路径；缺少时 arm64 RUN 会失败。
+    flags = next((line.split(':', 1)[1].strip() for line in lines if line.startswith('flags:')), '')
+    if lines[:1] != ['enabled'] or 'F' not in flags:
+        raise ValueError('BINFMT_ARM64_UNAVAILABLE')
+    run(['docker', 'buildx', 'create', '--name', name, '--driver', 'docker-container', '--driver-opt', 'image=' + BUILDKIT_IMAGE, '--bootstrap'], env=env, timeout=5 * 60, show_error=True)
+
+
+def pin_buildx(env, home=None):
+    """私有 DOCKER_CONFIG 不会继承 ~/.docker/cli-plugins；链接工作流已安装的固定 buildx 并核对版本，不使用 Runner 自带版本。"""
+    source = Path(home or Path.home()) / '.docker/cli-plugins/docker-buildx'
+    if not source.is_file():
+        raise ValueError('BUILDX_PINNED_UNAVAILABLE')
+    plugins = Path(env['DOCKER_CONFIG']) / 'cli-plugins'
+    plugins.mkdir(parents=True, exist_ok=True)
+    target = plugins / 'docker-buildx'
+    if not target.exists():
+        target.symlink_to(source.resolve())
+    version = run(['docker', 'buildx', 'version'], env=env, timeout=60).decode().split()
+    if len(version) < 2 or version[1] != BUILDX_VERSION:
+        raise ValueError('BUILDX_PINNED_VERSION_MISMATCH')
+
+
+def remove_builder(name, env):
+    """清理本任务的构建器；不存在时忽略，供重试与收尾使用。"""
+    subprocess.run(['docker', 'buildx', 'rm', '--force', name], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def multiarch_build(name, platforms, context, env, reference=None, metadata_file=None):
+    """不推送时只把多平台结果留在构建器缓存；推送时复用缓存并以一个索引发布。不生成额外证明清单，保持索引只含两个平台。"""
+    command = ['docker', 'buildx', 'build', '--builder', name, '--platform', ','.join(platforms), '--provenance=false', '--sbom=false']
+    if reference:
+        command += ['--tag', reference, '--push', '--metadata-file', str(metadata_file)]
+    run(command + [str(context)], env=env, timeout=40 * 60)
+
+
+def pushed_digest(metadata_file):
+    value = json.loads(Path(metadata_file).read_text()).get('containerimage.digest')
+    if not isinstance(value, str) or not re.fullmatch('sha256:[0-9a-f]{64}', value):
+        raise ValueError('GHCR_PUSH_DIGEST_INVALID')
     return value
 
 
@@ -313,6 +416,8 @@ def build(service):
     publisher = module('ghcr_publish', Path(__file__).with_name('ghcr-publish.py'))
     delivery = module('ghcr_delivery', Path(__file__).with_name('ghcr-delivery.py'))
     client = publisher.Registry()
+    platforms = planned_platforms(module('source_catalog', ROOT / 'deploy/scripts/prepare-service-ci-context.py'))
+    multi = platforms != LEGACY_PLATFORMS
     STAGE = '验证私有仓库与正式版本'
     print(STAGE, flush=True)
 
@@ -340,6 +445,10 @@ def build(service):
         base_helper = module('public_base_image', Path(__file__).with_name('pull-ci-base-image.py'))
         base_helper.prepare(ROOT, profile, base_out)
         base = dict(line.split('=', 1) for line in base_out.read_text().splitlines())['base_image']
+        if multi:
+            STAGE = '核验固定官方基础镜像的双架构子镜像'
+            print(STAGE, flush=True)
+            base_helper.verify_platforms(base, platforms)
         if service == 'admin':
             STAGE = '构建管理后台'
             print(STAGE, flush=True)
@@ -354,32 +463,56 @@ def build(service):
         STAGE = '准备经过校验的构建上下文'
         print(STAGE, flush=True)
         output = folder / 'build'
-        run([sys.executable, 'deploy/scripts/' + script, '--repo-root', str(ROOT), '--output-dir', str(output), '--release-tag', '' if service == 'admin' else version, '--release-source', 'manual', '--source-sha', os.environ['SOURCE_SHA'], '--build-number', os.environ['GITHUB_RUN_NUMBER'], '--run-attempt', os.environ['GITHUB_RUN_ATTEMPT'], '--image-repository', IMAGE, '--base-image', base, *extra], ROOT)
+        run([sys.executable, 'deploy/scripts/' + script, '--repo-root', str(ROOT), '--output-dir', str(output), '--release-tag', '' if service == 'admin' else version, '--release-source', 'manual', '--source-sha', os.environ['SOURCE_SHA'], '--build-number', os.environ['GITHUB_RUN_NUMBER'], '--run-attempt', os.environ['GITHUB_RUN_ATTEMPT'], '--image-repository', IMAGE, '--base-image', base, *extra, *(['--platforms', ','.join(platforms)] if multi else [])], ROOT)
         if service == 'admin':
             stamp_admin_version(output, version)
         metadata = json.loads((output / 'release.json').read_text())
+        if multi:
+            STAGE = '核验各架构构建制品'
+            print(STAGE, flush=True)
+            if metadata.get('platform') != ','.join(platforms):
+                raise ValueError('ARTIFACT_PLATFORMS_INVALID')
+            if service != 'admin':
+                verify_platform_artifacts(output, metadata, platforms)
+        env = dict(os.environ, DOCKER_CONFIG=str(folder / 'docker'))
+        builder = 'clp-' + os.environ.get('GITHUB_RUN_ID', 'local') + '-' + os.environ.get('GITHUB_RUN_ATTEMPT', '1')
         STAGE = '编译正式镜像'
         print(STAGE, flush=True)
-        retry(STAGE, lambda: run(['docker', 'build', '--platform', 'linux/amd64', '-t', 'local-fullbuild:build', str(output / 'context')]))
+        if multi:
+            retry('准备多架构构建器', lambda: prepare_multiarch_builder(builder, env))
+            retry(STAGE, lambda: multiarch_build(builder, platforms, output / 'context', env))
+        else:
+            retry(STAGE, lambda: run(['docker', 'build', '--platform', 'linux/amd64', '-t', 'local-fullbuild:build', str(output / 'context')]))
         # 仅将版本号推送到注册表，不使用上下文 SHA 标签。
         client.reject_existing_tags([version])
-        env = dict(os.environ, DOCKER_CONFIG=str(folder / 'docker'))
         run(['docker', 'login', REGISTRY, '-u', os.environ['GITHUB_ACTOR'], '--password-stdin'], env=env, data=os.environ['GITHUB_TOKEN'].encode())
+        children = None
         try:
             STAGE = '发布并回读固定版本'
             print(STAGE, flush=True)
-            digest = push_image(client, version, folder, env)
-            raw = client.verify_image(version, digest)
+            if multi:
+                # 同一缓存结果一次推送为索引；任一平台失败都不会产生版本标签。
+                multiarch_build(builder, platforms, output / 'context', env, ORIGIN_IMAGE + ':' + version, folder / 'push-metadata.json')
+                digest = pushed_digest(folder / 'push-metadata.json')
+                raw, children = client.verify_platform_image(version, digest, platforms)
+            else:
+                digest = push_image(client, version, folder, env)
+                raw = client.verify_image(version, digest)
             origin_evidence = client.prove_private(digest)
             STAGE = '通过生产域名回读原始镜像'
-            evidence = delivery.verify(version, digest, raw)
+            evidence = delivery.verify(version, digest, raw, platforms if multi else None)
         finally:
             run(['docker', 'logout', REGISTRY], env=env)
+            if multi:
+                remove_builder(builder, env)
         receipt = {'schema': 'cloudlinkpos.public-full-build/v1', 'sourceRepository': 'sdbcbt/CloudLinkPOS', 'sourceSHA': os.environ['SOURCE_SHA'], 'buildRepository': os.environ['GITHUB_REPOSITORY'], 'workflowSHA': os.environ['GITHUB_SHA'], 'runID': os.environ['GITHUB_RUN_ID'], 'attempt': os.environ['GITHUB_RUN_ATTEMPT'], 'service': service, 'repository': IMAGE, 'tag': version, 'digest': digest, 'privateEvidence': evidence, 'origin': {'repository': ORIGIN_IMAGE, 'digest': digest, 'privateEvidence': origin_evidence}, 'tagPolicy': 'version-and-latest-v1', 'metadataSHA256': hashlib.sha256((output / 'release.json').read_bytes()).hexdigest()}
+        if children:
+            # 多架构收据额外记录两个平台的子清单摘要；正式部署仍使用索引摘要 digest。
+            receipt['platforms'] = dict(sorted(children.items()))
         dest = Path('receipts')
         dest.mkdir(exist_ok=True)
         (dest / (service + '.json')).write_text(json.dumps(receipt, indent=2) + '\n')
-        print(service + ' ' + version + ' ' + digest)
+        print(service + ' ' + version + ' ' + digest + (' ' + json.dumps(receipt['platforms'], sort_keys=True) if children else ''))
 
 
 def main():
@@ -388,6 +521,7 @@ def main():
         checkout()
     elif sys.argv[1] == 'plan':
         catalog = module('source_catalog', ROOT / 'deploy/scripts/prepare-service-ci-context.py')
+        platforms = source_platforms(catalog)
         names = sorted(catalog.SERVICES) + ['admin']
         selected = os.environ.get('SOURCE_SERVICES', 'all')
         before = os.environ.get('SOURCE_BEFORE_SHA', '')
@@ -411,10 +545,13 @@ def main():
         with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
             out.write('matrix=' + json.dumps({'include': [{'service': name} for name in names]}) + '\n')
             out.write('has_services=' + str(bool(names)).lower() + '\n')
+            out.write('platforms=' + ','.join(platforms) + '\n')
         if os.environ.get('PUBLISH_RECEIPTS') == 'true':
             policy = release_policy((ROOT / MANIFEST).read_text(), deploy_manifest())
             # explicit：补建指定服务，只代表部分服务，不能作为该源码提交的整批 PR 收据。
             plan = {'schema': 'cloudlinkpos.public-source-plan/v1', 'sourceSHA': os.environ['SOURCE_SHA'], 'beforeSHA': before, 'expectedServices': names, 'publicationPolicy': policy, 'selection': 'explicit' if selected not in ('all', 'changed') else selected}
+            if platforms != LEGACY_PLATFORMS:
+                plan['imagePlatforms'] = list(platforms)
             Path('source-build-plan.json').write_text(json.dumps(plan, indent=2) + '\n')
     else:
         build(os.environ['BUILD_SERVICE'])

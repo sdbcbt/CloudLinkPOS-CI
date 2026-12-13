@@ -23,6 +23,17 @@
 推进 latest 时，若某服务的 latest 已是更新版本（连续合并时后合并的构建先完成），本批该服务保留更新版本、不回退，其余服务照常推进并发布收据，不再整批失败（2026-12-06：#704 与 #708 连续合并时，admin 版本冲突曾阻断 37 个后端服务上线）。生产发布服务另会剔除已被更新版本覆盖的管理组件，并逐服务核对源码祖先，旧源码不会覆盖新版本。连续合并的构建使用 `queue: max` 保留排队任务（上限 100），避免 GitHub 默认只保留一个 pending 运行而丢掉中间推送范围。排队按服务进行（`full-version-publication-<服务>`）：同一服务的版本计算与推送仍串行、不取消在途构建，不同服务和无需构建的运行互不等待；收据发布单独串行（`full-version-receipts`）。镜像编译并行度保持不变；CF/R2 同时最多接纳 10 个待发布镜像，入口明确返回发布槽繁忙时随机等待 5–15 秒，最多 45 分钟且截止后不再发起新请求；认证、容量不足及其他错误不当作繁忙重试。明确可重放的网络请求最多尝试4次，退避1/3/6秒；仅瞬断、超时与502/503/504重试；兼容旧入口将 JWKS 获取瞬态故障误报为401时，仅明确的 KEY_FETCH_TIMEOUTERROR/ABORTERROR/TYPEERROR/ERROR 和 JWKS_HTTP_429/500/502/503/504 原因重试。普通401、声明、时间、密钥或签名拒绝与证书验证错误立即停止。每次尝试重新取得 OIDC，日志仅额外记录白名单 authReason，未知响应头和正文不输出。单层每次重开本地文件，服务端已收到的层按摘要跳过。CF 单次请求超时为 600 秒，日志仅记录固定请求类别、方法、耗时、HTTP 状态或异常类。正式镜像改为先推送私有 `ghcr.io/sdbcbt/cloudlinkpos`，再同步同一摘要到 `registry.cloudlinkpos.com/sdbcbt/cloudlinkpos`；不再等待 ACR。计划阶段只读检查正式 CF 身份与容量，不清理旧版本；构建完成后的上传准备阶段才清理更老且无引用的版本，再核验本批容量；原有最新两版不为腾空间提前删除，清理后仍不足才报错。版本下限同时读取固定私库提交中的 ACR 历史基线、最新 Fleet 与 GHCR。发布前核对全部层摘要和匿名拒绝，CI 为本次镜像与 Fleet 摘要增加最长 48 小时保护租约。新镜像构建、双端上传及版本/latest/匿名拒绝校验全部成功后才确认版本并安全回收；失败的新镜像不替换旧两版保留名额，上传容量不足时先安全清理额外无引用历史，仍不足则报错，不预删旧两版腾空间。正式 R2 预算为十进制 9 GB（9,000,000,000 字节），保留每服务最近两版及所有运行/发布保护引用；首次权威保护建立前禁止回收。单层超过 99 MB 或容量不足明确失败。详细部署、凭据与引导顺序见私库 `docs/06-部署运维/GHCR与Cloudflare正式镜像部署.md`。旧 ACR 上传脚本保留供显式历史兼容。
 
 
+### 双架构正式镜像（linux/amd64 + linux/arm64）
+
+固定私库提交的 `deploy/scripts/prepare-service-ci-context.py` 声明 `CI_IMAGE_PLATFORMS = ("linux/amd64", "linux/arm64")` 时，计划阶段输出整批 `platforms=linux/amd64,linux/arm64`，每个服务与 admin 都以一个 OCI 多架构索引发布同一正式版本；未声明的旧固定源码（例如重跑旧批次）继续单架构旧流程，收据格式不变。声明只能是完整双架构，部分声明、构建任务读到的平台与计划不一致都会停止。
+
+- 构建前：基础镜像在原 amd64 核验之外，再核对同一固定父索引中两个平台子镜像的实际 `os/architecture`；私库脚本以 `--platforms` 分别交叉编译，公开 CI 核对 `artifacts/amd64`、`artifacts/arm64` 二进制的 ELF 架构与上下文摘要。
+- 构建：固定摘要的 `tonistiigi/binfmt` 只为运行阶段 `RUN` 注册 arm64 模拟，固定摘要的 `moby/buildkit` 容器构建器先构建到缓存，再在确认版本标签不存在后一次推送索引；关闭 provenance/SBOM，索引只含两个平台。
+- 核验：GHCR 侧逐个读取子清单并核对摘要；生产入口侧回读索引、两个子清单、全部镜像层，并读取两个子镜像配置核对实际架构与 `io.cloudlinkpos.release-tag`。收据 `digest` 为索引摘要，另带 `platforms`（平台 → 子清单摘要），批次带 `imagePlatforms`；latest 推进与收据发布要求整批每个服务都带齐两个平台，任一缺失即失败，不发布不完整版本。
+- 兼容：GHCR 请求的 `Accept` 同时包含单清单与索引类型，已存在的多架构版本不会被误判为不存在而覆盖；旧单架构 latest 按原清单、新多架构 latest 按 amd64 子清单读取版本标签比较新旧。
+- 构建在私有 `DOCKER_CONFIG` 下链接工作流安装的固定 buildx v0.20.1 并核对版本；binfmt 注册须为 enabled 且带 F 标志。latest 已是多架构索引时，旧固定源码的单架构版本不覆盖 latest。
+- 多架构索引的子清单在 GHCR 中为未打标签版本，禁止按“未打标签”批量清理。离线测试：`python3 ci/multiarch_test.py`。
+
 ### 收银客户端永久下载
 
 Windows / Android 在本公开仓库的 [收银客户端永久版本构建](https://github.com/sdbcbt/CloudLinkPOS-CI/actions/workflows/build-pos-release.yml) 工作流执行，并将安装包、`release-manifest.json` 和 `SHA256SUMS.txt` 发布到 [GitHub Releases](https://github.com/sdbcbt/CloudLinkPOS-CI/releases)。Windows 同时保留中文安装向导与便携 ZIP；下载附件不依赖 Actions Artifact 保留期限。历史私库 Releases 不删除、不覆盖。
