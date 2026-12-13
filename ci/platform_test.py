@@ -116,6 +116,27 @@ class HistoricalIndex(unittest.TestCase):
                 result, _, _, previous = self.promote('user-api-v1.2.5', latest)
                 self.assertEqual(result, ('user-api', None, latest, previous))
 
+    def test_failed_promotion_restores_historical_index_latest_with_index_media_type(self):
+        previous_raw, _ = historical_index('user-api-v1.2.4')
+        new_raw, _ = single('user-api-v1.2.5')
+        stored = {sha(previous_raw): previous_raw, sha(new_raw): new_raw}
+        writes = []
+
+        def authenticated(path, data=None, method='GET', extra=None):
+            reference = path.rsplit('/', 1)[1]
+            if method == 'PUT':
+                writes.append((reference, json.loads(data)['mediaType'], (extra or {}).get('Content-Type')))
+                stored[reference] = data
+                return 201, {}, b''
+            return 200, {}, stored[reference]
+        client = GHCR.Registry()
+        with patch.object(client, 'authenticated', side_effect=authenticated), patch.object(DELIVERY.SOURCE.GHCR, 'Registry', return_value=client), \
+                patch.object(DELIVERY, 'verify_manifest', side_effect=[ValueError('OCI_DELIVERY_READBACK_FAILED'), ValueError('OCI_DELIVERY_READBACK_FAILED'), None]), patch.object(DELIVERY.time, 'sleep'):
+            with self.assertRaisesRegex(ValueError, 'OCI_DELIVERY_READBACK_FAILED'):
+                DELIVERY.promote(('user-api', sha(new_raw), new_raw, sha(previous_raw)), 'oidc')
+        self.assertEqual(writes, [('user-api-latest', OCI_MANIFEST, OCI_MANIFEST), ('user-api-latest', OCI_INDEX, OCI_INDEX)])
+        self.assertEqual(stored['user-api-latest'], previous_raw)
+
     def test_new_receipts_reject_index_and_platform_fields(self):
         raw, _ = historical_index('user-api-v1.2.4')
 
