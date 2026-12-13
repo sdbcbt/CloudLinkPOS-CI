@@ -31,6 +31,7 @@
 - 构建：固定摘要的 `tonistiigi/binfmt` 只为运行阶段 `RUN` 注册 arm64 模拟，固定摘要的 `moby/buildkit` 容器构建器先构建到缓存，再在确认版本标签不存在后一次推送索引；关闭 provenance/SBOM，索引只含两个平台。
 - 核验：GHCR 侧逐个读取子清单并核对摘要；生产入口侧回读索引、两个子清单、全部镜像层，并读取两个子镜像配置核对实际架构与 `io.cloudlinkpos.release-tag`。收据 `digest` 为索引摘要，另带 `platforms`（平台 → 子清单摘要），批次带 `imagePlatforms`；latest 推进与收据发布要求整批每个服务都带齐两个平台，任一缺失即失败，不发布不完整版本。
 - 兼容：GHCR 请求的 `Accept` 同时包含单清单与索引类型，已存在的多架构版本不会被误判为不存在而覆盖；旧单架构 latest 按原清单、新多架构 latest 按 amd64 子清单读取版本标签比较新旧。
+- 构建在私有 `DOCKER_CONFIG` 下链接工作流安装的固定 buildx v0.20.1 并核对版本；binfmt 注册须为 enabled 且带 F 标志。latest 已是多架构索引时，旧固定源码的单架构版本不覆盖 latest。
 - 多架构索引的子清单在 GHCR 中为未打标签版本，禁止按“未打标签”批量清理。离线测试：`python3 ci/multiarch_test.py`。
 
 ### 收银客户端永久下载
