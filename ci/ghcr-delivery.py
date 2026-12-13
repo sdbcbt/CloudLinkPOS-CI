@@ -265,7 +265,10 @@ def finalize():
         promotions = [entry for entry in prepared if entry[1] is not None]
         list(executor.map(lambda entry: promote(entry, token), promotions))
     for service, _, newer, _ in sorted(entry for entry in prepared if entry[1] is None):
-        print(f'{service} 的 latest 已是更新版本 {newer}，保留不回退', flush=True)
+        if newer == '多架构索引':
+            print(f'{service} 的 latest 已是多架构索引，本批单架构版本不覆盖 latest', flush=True)
+        else:
+            print(f'{service} 的 latest 已是更新版本 {newer}，保留不回退', flush=True)
     print('整批 GHCR latest 已更新并经生产入口核验', flush=True)
 
 
