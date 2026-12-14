@@ -118,6 +118,16 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: python3 automation/ci/pos-build.py signing
+      - name: 准备 macOS 串口库编译依赖
+        if: matrix.platform == 'macos'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v automake || ! command -v glibtoolize; then
+            brew install automake libtool
+          fi
+          command -v automake
+          command -v glibtoolize
       - name: 下载并校验固定 macOS Flutter SDK
         if: matrix.platform == 'macos'
         shell: bash
