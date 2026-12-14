@@ -407,6 +407,14 @@ class ProductPlanTests(unittest.TestCase):
             result = dict(line.split('=', 1) for line in output.read_text().splitlines())
             return json.loads(result['matrix'])['platform']
 
+    def test_macos_requires_packaging_support(self):
+        supported = fake_source(('windows', 'android', 'macos', 'terminal-android'))
+        for selection in ('all', 'changed'):
+            self.assertEqual(self.planned('pos', selection, supported), ['windows', 'android', 'macos'])
+        self.assertEqual(self.planned('pos', 'macos', supported), ['macos'])
+        with self.assertRaisesRegex(ValueError, 'macOS'):
+            self.planned('pos', 'macos', fake_source(('windows', 'android')))
+
     def test_products_never_share_a_run(self):
         supported = fake_source(('windows', 'android', 'terminal-android'))
         for product, expected in [('pos', ['windows', 'android']), ('terminal', ['terminal-android'])]:
@@ -459,7 +467,7 @@ class ProductPlanTests(unittest.TestCase):
         import yaml
         root = Path(__file__).resolve().parents[1]
         expected = {
-            'build-pos-release.yml': ('pos', ['all', 'windows', 'android', 'changed'], 'pos-permanent-releases'),
+            'build-pos-release.yml': ('pos', ['all', 'windows', 'android', 'macos', 'changed'], 'pos-permanent-releases'),
             'build-terminal-release.yml': ('terminal', ['terminal-android', 'changed'], 'terminal-permanent-releases'),
         }
         for name, (product, options, group) in expected.items():

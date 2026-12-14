@@ -12,6 +12,7 @@ LOG_NAME = 'cloudlinkpos-pos-first-failure.log'
 API_URL = 'https://api.github.com/repos/sdbcbt/CloudLinkPOS/check-runs'
 MAX_TEXT_BYTES = 24000
 CHECKS = {
+    'macos': ('pos-macos-build-failure', 'macOS 收银构建失败详情'),
     'windows': ('pos-windows-build-failure', 'Windows 收银构建失败详情'),
     'android': ('pos-android-build-failure', 'Android 收银构建失败详情'),
     'terminal-android': ('terminal-android-build-failure', 'Android 手持刷卡终端构建失败详情'),
