@@ -78,7 +78,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    runs-on: ${{ matrix.platform == 'windows' && 'windows-2022' || 'ubuntu-24.04' }}
+    runs-on: ${{ matrix.platform == 'windows' && 'windows-2022' || matrix.platform == 'macos' && 'macos-15' || 'ubuntu-24.04' }}
     timeout-minutes: 45
     permissions:
       contents: write
@@ -118,6 +118,16 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: python3 automation/ci/pos-build.py signing
+      - name: 下载并校验固定 macOS Flutter SDK
+        if: matrix.platform == 'macos'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          curl --fail --location --retry 3 https://storage.googleapis.com/flutter_infra_release/releases/stable/macos/flutter_macos_arm64_3.44.0-stable.zip -o "$RUNNER_TEMP/flutter.zip"
+          echo "0d4d1d3f379d18aff392291be6871d63bf090a9e81078d4c4bc84e6208603dca  $RUNNER_TEMP/flutter.zip" | shasum -a 256 -c -
+          ditto -x -k "$RUNNER_TEMP/flutter.zip" "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - name: 下载固定 Windows Flutter SDK
         if: matrix.platform == 'windows'
         shell: pwsh
@@ -174,6 +184,9 @@ jobs:
           JAVA_HOME="$JAVA_HOME_17_X64" python3 automation/ci/pos-build.py terminal-toolchain
       - name: 静默运行打包边界与软件版本测试
         run: python automation/ci/pos-build.py test
+      - name: 静默构建 macOS 应用压缩包
+        if: matrix.platform == 'macos'
+        run: python automation/ci/pos-build.py macos
       - name: 静默构建 Windows 安装包和便携包
         if: matrix.platform == 'windows'
         env:

@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import plistlib
 import random
 import re
 import shutil
@@ -16,11 +17,11 @@ import zipfile
 ROOT = Path('source').resolve()
 STAGE = '初始化'
 SUBSTAGE = 'none'
-PLATFORMS = ('windows', 'android')
+PLATFORMS = ('windows', 'android', 'macos')
 # 手持刷卡终端是独立构建目标：同一 apps/pos 包的 lib/main_terminal.dart 入口加 CLP_APP_VARIANT=terminal。
 TERMINAL_PLATFORM = 'terminal-android'
 TARGETS = (*PLATFORMS, TERMINAL_PLATFORM)
-# 两个产品分别由独立工作流派发与运行：pos 为横屏收银（Windows+Android），terminal 为手持 POS（Android）。
+# 两个产品分别由独立工作流派发与运行：pos 为横屏收银（Windows+Android+macOS），terminal 为手持 POS（Android）。
 PRODUCTS = {'pos': PLATFORMS, 'terminal': (TERMINAL_PLATFORM,)}
 TERMINAL_PACKAGE = 'com.cloudlinkpos.terminal'
 TERMINAL_ENTRY = 'lib/main_terminal.dart'
@@ -219,6 +220,11 @@ def plan():
             raise ValueError('固定源码尚不支持手持终端构建')
         hit = False
     platforms = ([selected] if selected in PRODUCTS[product] else list(PRODUCTS[product])) if hit else []
+    declared = getattr(source, 'PLATFORMS', None)
+    if 'macos' in platforms and not (isinstance(declared, tuple) and 'macos' in declared):
+        if selected == 'macos':
+            raise ValueError('固定源码尚不支持 macOS 构建')
+        platforms.remove('macos')
     value = source.make_plan(ROOT)
     # 仅允许既有协议中的版本和摘要进入公开 job 输出。
     keys = ('schema', 'repository', 'sourceSHA', 'sourceTreeSHA', 'sourceRevision', 'version', 'buildNumber', 'softwareVersion')
@@ -347,6 +353,25 @@ def terminal_workspace(name, key_properties=None):
     if workspace.exists():
         raise ValueError('手持工作区已存在，拒绝混入旧构建')
     return builder, builder.prepare_workspace(ROOT, workspace, key_properties)
+
+
+def macos():
+    # 保留应用包内的框架链接和执行权限，归档前核对原生版本及编译进应用的源码身份。
+    version = os.environ['POS_VERSION']
+    number = os.environ['POS_BUILD_NUMBER']
+    sha = os.environ['POS_SOURCE_SHA']
+    flutter('build', 'macos', '--release', '--no-pub', '--build-name', version,
+            '--build-number', number, '--dart-define=POS_SOURCE_SHA=' + sha)
+    app = ROOT / 'apps/pos/build/macos/Build/Products/Release/cloudlinkpos.app'
+    info = plistlib.loads((app / 'Contents/Info.plist').read_bytes())
+    if (info['CFBundleShortVersionString'], info['CFBundleVersion']) != (version, number):
+        raise ValueError('macOS 原生版本与计划不一致')
+    if sha.encode() not in (app / 'Contents/Frameworks/App.framework/App').read_bytes():
+        raise ValueError('macOS 客户端未嵌入源码提交')
+    run(['codesign', '--verify', '--deep', '--strict', str(app)])
+    output = ROOT / 'macos-output'
+    output.mkdir()
+    run(['ditto', '-c', '-k', '--sequesterRsrc', '--keepParent', str(app), str(output / 'CloudLinkPOS.zip')])
 
 
 def windows():
@@ -660,6 +685,8 @@ def main(command):
             print('::error::缺少公开 CI 仓库的固定安卓正式签名 Secrets；不能使用测试或 debug 签名。', file=sys.stderr)
             raise ValueError('缺少原发布签名')
         run([sys.executable, 'dev/packaging/prepare_android_signing.py'])
+    elif command == 'macos':
+        macos()
     elif command == 'windows':
         windows()
     elif command == 'installer':
@@ -680,7 +707,7 @@ def main(command):
         platform = os.environ['RELEASE_PLATFORM']
         if platform not in TARGETS:
             raise ValueError('构建平台无效')
-        source = 'windows-output' if platform == 'windows' else 'apps/pos/build/app/outputs/flutter-apk'
+        source = platform + '-output' if platform in ('windows', 'macos') else 'apps/pos/build/app/outputs/flutter-apk'
         if terminal_toolchain() is not None:
             source = str(Path(os.environ['RUNNER_TEMP']) / TERMINAL_BUILD_WORKSPACE / 'apps/pos/build/app/outputs/flutter-apk')
         run([sys.executable, 'dev/packaging/pos_release.py', 'package', '--platform', platform, '--input', source])

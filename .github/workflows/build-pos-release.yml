@@ -1,6 +1,6 @@
 name: 收银客户端永久版本构建
-run-name: 横屏收银 Windows+Android · ${{ inputs.source_sha }}
-# 只构建横屏收银客户端（Windows 与 Android）；手持 POS 由 build-terminal-release.yml 独立派发和运行。
+run-name: 横屏收银 Windows+Android+macOS · ${{ inputs.source_sha }}
+# 只构建横屏收银客户端（Windows、Android 与 macOS）；手持 POS 由 build-terminal-release.yml 独立派发和运行。
 on:
   workflow_dispatch:
     inputs:
@@ -11,10 +11,10 @@ on:
       platform:
         description: 构建平台
         type: choice
-        options: [all, windows, android, changed]
+        options: [all, windows, android, macos, changed]
         default: all
       before_sha:
-        description: 自动通知的私库推送前提交，手动选 all/windows/android 时留空
+        description: 自动通知的私库推送前提交，手动选 all/windows/android/macos 时留空
         default: ''
         type: string
 permissions: {}
