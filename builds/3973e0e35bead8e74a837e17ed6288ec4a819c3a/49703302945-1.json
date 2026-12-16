@@ -1,0 +1,49 @@
+{
+  "sourceSHA": "3973e0e35bead8e74a837e17ed6288ec4a819c3a",
+  "beforeSHA": "a6f998e56188d5cc22579bbc1c899d3b61e0ca3a",
+  "expectedServices": [
+    "paycardspi-rpc"
+  ],
+  "publicationPolicy": {
+    "grayRequired": false,
+    "generation": 11
+  },
+  "schema": "cloudlinkpos.public-source-build/v1",
+  "sourceRepository": "sdbcbt/CloudLinkPOS",
+  "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+  "runID": "49703302945",
+  "attempt": "1",
+  "workflowSHA": "f2957439450a90980fc0b0c457248cd03182eec0",
+  "workflowPath": ".github/workflows/private-main.yml",
+  "receipts": [
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "3973e0e35bead8e74a837e17ed6288ec4a819c3a",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "f2957439450a90980fc0b0c457248cd03182eec0",
+      "runID": "49703302945",
+      "attempt": "1",
+      "service": "paycardspi-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "paycardspi-rpc-v0.1.32",
+      "digest": "sha256:b89380e3880bce97f78ba53532e457f34d05381a67205cb7983bd78e4da6c37f",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "a7548178870ae24166924005a0259588604a7c38c8cf421609fb9bdfed991da4",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:b89380e3880bce97f78ba53532e457f34d05381a67205cb7983bd78e4da6c37f",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:b89380e3880bce97f78ba53532e457f34d05381a67205cb7983bd78e4da6c37f"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:b89380e3880bce97f78ba53532e457f34d05381a67205cb7983bd78e4da6c37f"
+      }
+    }
+  ]
+}
