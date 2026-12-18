@@ -74,6 +74,15 @@ Android 需要在本公开仓库配置固定正式签名的 `ANDROID_KEYSTORE_BA
 
 私库 PR 检查绑定通知中的 head 提交：head 不同即拒绝，新推送会重新通知。main 前移（包括生产发布 bot 只改清单的提交）不再使整组检查失败：`ci/quality-context.py` 采用 PR 当前 base，并核对它由通知 base 前移而来、仍在 main 首父历史中（通知 base 同样须在首父链上），改动范围也按当前 base 计算；各作业按固定 base/head 在执行器本地生成合并提交（固定作者与时间，结果一致），不依赖 GitHub 异步计算的 `refs/pull/N/merge`。与当前 main 冲突时拒绝检查，需先合并 main。离线测试：`python3 ci/quality-context_test.py`。
 
+### 架构治理门禁（可信基线）
+
+`private-quality.yml` 的 scope 作业在静默检出之后、任何候选代码执行之前运行 `ci/arch-gate.py trusted`（私库《服务治理图谱使用说明》第 6.1 节的更强信任根）：分析器 `dev/architecture/clp_arch.py` 与选服脚本只从 context 已验证的基线 `git archive` 取出（PR 为本地合并提交的第一父，即当前主线 base；推送为通知的 before，须在 HEAD 首父链上），候选提交里的分析器、选服脚本与治理清单都不执行。基线分析器以 `python3 -I -B`、临时目录为 cwd、最小环境（无令牌，PATH 只含 git，`--go-graph off`）运行，基线为 v2 时用 `--public --enforce`，v1 时用缺省模式（任一明确违规失败）。
+
+- 公开输出：子进程标准错误全部丢弃，标准输出逐行过本仓库自持的白名单（只含计数与枚举）；出现任何不匹配行即不打印并判错误。末行 `arch-trust status=(pass|fail|error|skip) reason=… analyzer=(v1|v2|none) mode=(enforce|legacy|none)`。
+- 失败即不通过：门禁违规、缺历史、浅克隆、上下文不符、基线分析器不可用或无公开模式、退出码与汇总行不一致都使 scope 失败，所有检查随之回写失败。只有主线首次推送（before 全零）与推送基线尚无分析器两种情形如实标为 skip。
+- 随后 `ci/arch-gate.py selftest` 运行候选分析器自测，属于候选代码，不作为信任依据；自测失败同样阻断本组检查。输出过白名单只防误输出，不能防范有意绕过（候选代码与 scope 中其他候选步骤同权限）。
+- 离线测试：`python3 ci/arch-gate_test.py`（桩分析器夹具，覆盖候选篡改、正常与违规、v1 基线、缺历史、无基线与公开输出）。
+
 ### Go 安装源故障兜底
 
 质量检查与主线构建先用 `actions/setup-go` 安装 Go；该步骤失败（例如 GitHub go-versions 发行包返回 504、回退的 storage.googleapis.com 返回 403）时，由 `ci/setup-go-fallback.sh` 使用 Runner 预装的 Go，以 `GOTOOLCHAIN=go<版本>` 经 `proxy.golang.org` 下载官方工具链，并由 `sum.golang.org` 校验摘要，然后核对实际版本。兜底不使用 direct 下载，也不关闭校验。
