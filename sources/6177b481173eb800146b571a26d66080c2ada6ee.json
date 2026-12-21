@@ -1,0 +1,1759 @@
+{
+  "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+  "beforeSHA": "973594a17f02bbb3d27fb871481cc3c064575269",
+  "expectedServices": [
+    "admin",
+    "ai-api",
+    "applyment-api",
+    "auditlog-api",
+    "auditlog-rpc",
+    "cert-api",
+    "cert-rpc",
+    "cloudsync-api",
+    "dailysettle-api",
+    "dailysettle-rpc",
+    "employee-api",
+    "employee-rpc",
+    "feature-api",
+    "feature-rpc",
+    "file-api",
+    "file-rpc",
+    "finance-api",
+    "grayconfig-api",
+    "installer",
+    "inventory-api",
+    "inventory-rpc",
+    "invoice-api",
+    "iot-api",
+    "iot-rpc",
+    "job",
+    "member-api",
+    "member-rpc",
+    "memberinsight-rpc",
+    "notification-api",
+    "notification-rpc",
+    "order-api",
+    "order-rpc",
+    "orderexport-rpc",
+    "organization-api",
+    "organization-rpc",
+    "orgrole-rpc",
+    "payment-api",
+    "payment-rpc",
+    "permission-api",
+    "permission-rpc",
+    "platformwallet-api",
+    "platformwallet-rpc",
+    "pricing-api",
+    "pricing-rpc",
+    "product-api",
+    "product-rpc",
+    "promotion-api",
+    "promotion-rpc",
+    "report-api",
+    "report-rpc",
+    "role-api",
+    "user-api",
+    "user-rpc",
+    "userrole-rpc",
+    "wallet-api",
+    "wallet-rpc",
+    "wechat-api",
+    "wechat-rpc"
+  ],
+  "publicationPolicy": {
+    "grayRequired": false,
+    "generation": 11
+  },
+  "schema": "cloudlinkpos.public-source-build/v1",
+  "sourceRepository": "sdbcbt/CloudLinkPOS",
+  "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+  "runID": "50827334507",
+  "attempt": "1",
+  "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+  "workflowPath": ".github/workflows/private-main.yml",
+  "receipts": [
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "admin",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "admin-v0.3.407",
+      "digest": "sha256:46cee032ba5fa0d76dad7ac81b6954dbf30781ff599d5fac06c4f5c330406a0d",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "da010d4fab1cd69d55b9aefcb061bc7afaa8671ac03b02b43f19cc79c358a9d9",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:46cee032ba5fa0d76dad7ac81b6954dbf30781ff599d5fac06c4f5c330406a0d",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:46cee032ba5fa0d76dad7ac81b6954dbf30781ff599d5fac06c4f5c330406a0d"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:46cee032ba5fa0d76dad7ac81b6954dbf30781ff599d5fac06c4f5c330406a0d"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "ai-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "ai-api-v0.1.96",
+      "digest": "sha256:376f9e64ec2129974ceb795e3933ad5ab16bcbecd6311af705f0d577e67c9380",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "83f2e78a176d40dbdfdd80ad56d0f42c18f8b98ea4e2b7a16ae2493fe28d654d",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:376f9e64ec2129974ceb795e3933ad5ab16bcbecd6311af705f0d577e67c9380",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:376f9e64ec2129974ceb795e3933ad5ab16bcbecd6311af705f0d577e67c9380"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:376f9e64ec2129974ceb795e3933ad5ab16bcbecd6311af705f0d577e67c9380"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "applyment-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "applyment-api-v0.1.153",
+      "digest": "sha256:79c18b6a506d497644ffe2c513c62f1a978ee4351d55735204872894c3f48ee2",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "4d9a9cd8b9152c0e80ef69288b19f35f0dfca0117731673ef9d95e97a29cc184",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:79c18b6a506d497644ffe2c513c62f1a978ee4351d55735204872894c3f48ee2",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:79c18b6a506d497644ffe2c513c62f1a978ee4351d55735204872894c3f48ee2"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:79c18b6a506d497644ffe2c513c62f1a978ee4351d55735204872894c3f48ee2"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "auditlog-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "auditlog-api-v0.3.145",
+      "digest": "sha256:0b11510268c28d67a1b23876ba2a868a2e685aa9e4ae9df0e0afc1f0d1131c4a",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "91ad8a96a61534ebf978956c602e5e5d42ca29d292499b5240fe5058a35ee660",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:0b11510268c28d67a1b23876ba2a868a2e685aa9e4ae9df0e0afc1f0d1131c4a",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:0b11510268c28d67a1b23876ba2a868a2e685aa9e4ae9df0e0afc1f0d1131c4a"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:0b11510268c28d67a1b23876ba2a868a2e685aa9e4ae9df0e0afc1f0d1131c4a"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "auditlog-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "auditlog-rpc-v0.3.74",
+      "digest": "sha256:35389801b31f010a170c359c1c49e1da6d6a169609dd5c4a050db23ad296142e",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "b7873dfb8288d624074abe91264e9b2e31a6487fea2e919b548139f125c197fc",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:35389801b31f010a170c359c1c49e1da6d6a169609dd5c4a050db23ad296142e",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:35389801b31f010a170c359c1c49e1da6d6a169609dd5c4a050db23ad296142e"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:35389801b31f010a170c359c1c49e1da6d6a169609dd5c4a050db23ad296142e"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "cert-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "cert-api-v0.3.146",
+      "digest": "sha256:00e8b439e0e7c607bd1f142576d5b93798312909d149b47988b8e78aefa0190d",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "447665e920765c1d8ce33fa6cc27501f03d2ebb6158cc35082240e5618827c1a",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:00e8b439e0e7c607bd1f142576d5b93798312909d149b47988b8e78aefa0190d",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:00e8b439e0e7c607bd1f142576d5b93798312909d149b47988b8e78aefa0190d"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:00e8b439e0e7c607bd1f142576d5b93798312909d149b47988b8e78aefa0190d"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "cert-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "cert-rpc-v0.3.76",
+      "digest": "sha256:7309a4b0e09e82da4b0c5131d2518c89d9d40e05bb67cb03d38de8a88d0006ef",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "65dd7fa8863adf56111b9c916d4f74df455fdf6c6052294ebf59e9df3f477bbc",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:7309a4b0e09e82da4b0c5131d2518c89d9d40e05bb67cb03d38de8a88d0006ef",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:7309a4b0e09e82da4b0c5131d2518c89d9d40e05bb67cb03d38de8a88d0006ef"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:7309a4b0e09e82da4b0c5131d2518c89d9d40e05bb67cb03d38de8a88d0006ef"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "cloudsync-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "cloudsync-api-v0.3.183",
+      "digest": "sha256:dd250006cc759e85b628843df5789244f18f5b5c37b54ecbc3cc26843859cb68",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "c53e9a2546e6378d533836b498eb6db45340a5f855c98e8e1a98282f48a745ae",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:dd250006cc759e85b628843df5789244f18f5b5c37b54ecbc3cc26843859cb68",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:dd250006cc759e85b628843df5789244f18f5b5c37b54ecbc3cc26843859cb68"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:dd250006cc759e85b628843df5789244f18f5b5c37b54ecbc3cc26843859cb68"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "dailysettle-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "dailysettle-api-v0.3.142",
+      "digest": "sha256:7fa86656bbbef2e570f1202af93c74e1371c358ceb9df2a30d96233312e5ec49",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "74cff3fbe7721650d987da90027b92e687768961f343565a092cf26330c9386d",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:7fa86656bbbef2e570f1202af93c74e1371c358ceb9df2a30d96233312e5ec49",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:7fa86656bbbef2e570f1202af93c74e1371c358ceb9df2a30d96233312e5ec49"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:7fa86656bbbef2e570f1202af93c74e1371c358ceb9df2a30d96233312e5ec49"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "dailysettle-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "dailysettle-rpc-v0.3.81",
+      "digest": "sha256:37e95ff4107cca8f445da5c736130d21f5c8462f1c390404833af33f14d4b62c",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "f41db213c1412021b128a149918501cb1cfd32fb472a2b9f3af08ff75f12b7f0",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:37e95ff4107cca8f445da5c736130d21f5c8462f1c390404833af33f14d4b62c",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:37e95ff4107cca8f445da5c736130d21f5c8462f1c390404833af33f14d4b62c"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:37e95ff4107cca8f445da5c736130d21f5c8462f1c390404833af33f14d4b62c"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "employee-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "employee-api-v0.3.161",
+      "digest": "sha256:3d3bde3314b6720bb70e4420854b5c0f4b8d75b7e85cad833e05269d3c591eee",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "56ab2bd5055e18a8902b3644445c217039fa2f39b5f4095e3beccff9d87a73aa",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:3d3bde3314b6720bb70e4420854b5c0f4b8d75b7e85cad833e05269d3c591eee",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:3d3bde3314b6720bb70e4420854b5c0f4b8d75b7e85cad833e05269d3c591eee"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:3d3bde3314b6720bb70e4420854b5c0f4b8d75b7e85cad833e05269d3c591eee"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "employee-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "employee-rpc-v0.3.106",
+      "digest": "sha256:eea12afbe6c6c3626c85f58523dbbd1f7c6671bfcdebe5f98ef7d9490486b7f7",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "53716a893ad5499bf3f9f88595216a27522f9d591638597ec532cb947001398a",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:eea12afbe6c6c3626c85f58523dbbd1f7c6671bfcdebe5f98ef7d9490486b7f7",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:eea12afbe6c6c3626c85f58523dbbd1f7c6671bfcdebe5f98ef7d9490486b7f7"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:eea12afbe6c6c3626c85f58523dbbd1f7c6671bfcdebe5f98ef7d9490486b7f7"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "feature-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "feature-api-v0.3.150",
+      "digest": "sha256:f093b7351458cff97857e2b0e1e864cbd3f5ee9cedb912e8412281c58bc44e26",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "810f289a963089fc9f49267dc3a1f2051488403b65d80441aee730a0e5131dcf",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:f093b7351458cff97857e2b0e1e864cbd3f5ee9cedb912e8412281c58bc44e26",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:f093b7351458cff97857e2b0e1e864cbd3f5ee9cedb912e8412281c58bc44e26"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:f093b7351458cff97857e2b0e1e864cbd3f5ee9cedb912e8412281c58bc44e26"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "feature-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "feature-rpc-v0.3.71",
+      "digest": "sha256:4737e6c8a9ef992d5eddc376bcc2146367d226dde30619186d29244329d0f0c9",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "504cd45b664d0a6239846c1a1851e32befc0950f96247634b8d3a7e38dda9e4e",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:4737e6c8a9ef992d5eddc376bcc2146367d226dde30619186d29244329d0f0c9",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:4737e6c8a9ef992d5eddc376bcc2146367d226dde30619186d29244329d0f0c9"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:4737e6c8a9ef992d5eddc376bcc2146367d226dde30619186d29244329d0f0c9"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "file-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "file-api-v0.3.141",
+      "digest": "sha256:c46f2e2f51f011e9e1e9ddbcfbb52a05753f4fa93de0e21339278aa6904e6225",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "4bc17b2b40ec584e67fb68147e78076ac621ef61e5bed15e25df358257fd3c79",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:c46f2e2f51f011e9e1e9ddbcfbb52a05753f4fa93de0e21339278aa6904e6225",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:c46f2e2f51f011e9e1e9ddbcfbb52a05753f4fa93de0e21339278aa6904e6225"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:c46f2e2f51f011e9e1e9ddbcfbb52a05753f4fa93de0e21339278aa6904e6225"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "file-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "file-rpc-v0.3.77",
+      "digest": "sha256:683bcccbffa850ef61c8f5c44d2c4f99cf2cd42b21d88e50753d146443b6d30b",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "61d77fe0a402299085dfd30c03986a00826fbb1f1351a3ad127619f1942ca223",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:683bcccbffa850ef61c8f5c44d2c4f99cf2cd42b21d88e50753d146443b6d30b",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:683bcccbffa850ef61c8f5c44d2c4f99cf2cd42b21d88e50753d146443b6d30b"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:683bcccbffa850ef61c8f5c44d2c4f99cf2cd42b21d88e50753d146443b6d30b"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "finance-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "finance-api-v0.3.132",
+      "digest": "sha256:9d37359fede0fe3c9329fce17bd98049da285e3cf3a4bd7fc3bcb44e5a8b8590",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "a4ffb53e3f9caf31e8682033dbde0102c9e78ca6fd602758796ecab714ecd265",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:9d37359fede0fe3c9329fce17bd98049da285e3cf3a4bd7fc3bcb44e5a8b8590",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:9d37359fede0fe3c9329fce17bd98049da285e3cf3a4bd7fc3bcb44e5a8b8590"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:9d37359fede0fe3c9329fce17bd98049da285e3cf3a4bd7fc3bcb44e5a8b8590"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "grayconfig-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "grayconfig-api-v0.3.174",
+      "digest": "sha256:dd46d227e66e9770d6a9f8a7820badff0124dfcd3209140e456efdf43c75d19c",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "ade2688d016270de68db2d7c463759388876ba05e96eee447e29cf47ce300d6f",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:dd46d227e66e9770d6a9f8a7820badff0124dfcd3209140e456efdf43c75d19c",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:dd46d227e66e9770d6a9f8a7820badff0124dfcd3209140e456efdf43c75d19c"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:dd46d227e66e9770d6a9f8a7820badff0124dfcd3209140e456efdf43c75d19c"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "installer",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "installer-v0.1.340",
+      "digest": "sha256:a0b8c4819e129bc4b8d052a03fe4b4344a6961870a883ba1bb42ede82640ad29",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "becb537d0c0638313b4703a4515164e0e5aa2c1b1934fb68f420cc6194866bec",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:a0b8c4819e129bc4b8d052a03fe4b4344a6961870a883ba1bb42ede82640ad29",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:a0b8c4819e129bc4b8d052a03fe4b4344a6961870a883ba1bb42ede82640ad29"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:a0b8c4819e129bc4b8d052a03fe4b4344a6961870a883ba1bb42ede82640ad29"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "inventory-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "inventory-api-v0.3.199",
+      "digest": "sha256:726c56fd30c8dd95a6784ce1054e961922e64c7999a56b7ef219a69f8345ba95",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "cf2306017ac993a463b1722481535bac3d8ee85e2a3394243290bc14e41ef75e",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:726c56fd30c8dd95a6784ce1054e961922e64c7999a56b7ef219a69f8345ba95",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:726c56fd30c8dd95a6784ce1054e961922e64c7999a56b7ef219a69f8345ba95"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:726c56fd30c8dd95a6784ce1054e961922e64c7999a56b7ef219a69f8345ba95"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "inventory-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "inventory-rpc-v0.3.121",
+      "digest": "sha256:ec8a7671f43a447d59867e2a700b457a37f98cbeb45d727a871475fc986ff3dd",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "aced34d7f852215e99de72b16bd97b098a9428228ff2769a3dae437949073a8e",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:ec8a7671f43a447d59867e2a700b457a37f98cbeb45d727a871475fc986ff3dd",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:ec8a7671f43a447d59867e2a700b457a37f98cbeb45d727a871475fc986ff3dd"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:ec8a7671f43a447d59867e2a700b457a37f98cbeb45d727a871475fc986ff3dd"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "invoice-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "invoice-api-v0.1.34",
+      "digest": "sha256:795f690e8f7a68a240a29bf9b95e67a708ce7ed52636092d605a32efbe6d9ac7",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "64c4cc21decd97ad7cd404d6d71767479b30886a327ff790126517c7012b1baf",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:795f690e8f7a68a240a29bf9b95e67a708ce7ed52636092d605a32efbe6d9ac7",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:795f690e8f7a68a240a29bf9b95e67a708ce7ed52636092d605a32efbe6d9ac7"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:795f690e8f7a68a240a29bf9b95e67a708ce7ed52636092d605a32efbe6d9ac7"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "iot-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "iot-api-v0.3.199",
+      "digest": "sha256:e947a36f503ca89edf3bb3217dd2f7b1de918ba334798b9950fe9f32ad6868fa",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "a953d9193ac713338038c9ac282f2e476e054d3c2777bc7b016f9cf78bb8cc4a",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:e947a36f503ca89edf3bb3217dd2f7b1de918ba334798b9950fe9f32ad6868fa",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:e947a36f503ca89edf3bb3217dd2f7b1de918ba334798b9950fe9f32ad6868fa"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:e947a36f503ca89edf3bb3217dd2f7b1de918ba334798b9950fe9f32ad6868fa"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "iot-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "iot-rpc-v0.3.106",
+      "digest": "sha256:7446c6f8ee926b040a4c231111f82ea09fadbc0a31509588fea0e3641909ed63",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "fcc56a38f31d20e9aefd29ef9196109de5a74226be61ad7dc07667ffcf47d4b6",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:7446c6f8ee926b040a4c231111f82ea09fadbc0a31509588fea0e3641909ed63",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:7446c6f8ee926b040a4c231111f82ea09fadbc0a31509588fea0e3641909ed63"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:7446c6f8ee926b040a4c231111f82ea09fadbc0a31509588fea0e3641909ed63"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "job",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "job-v0.3.72",
+      "digest": "sha256:e4fee4114b78a43c7d9c8406773dfa6b3917ce11e4cc23a48ddfe16688efdb70",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "c3eacfab31498d328ffc4e8b8cf81364500ffeb64efd5b35d0e7a91a667a8aa7",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:e4fee4114b78a43c7d9c8406773dfa6b3917ce11e4cc23a48ddfe16688efdb70",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:e4fee4114b78a43c7d9c8406773dfa6b3917ce11e4cc23a48ddfe16688efdb70"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:e4fee4114b78a43c7d9c8406773dfa6b3917ce11e4cc23a48ddfe16688efdb70"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "member-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "member-api-v0.3.157",
+      "digest": "sha256:4f19e9977c73d462e9520d6b679a81ce4e28c8007d6b55c547104524f46a7cb7",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "8e80579dc9817be66f2b8af08b5fd4f8f994b99a203f8ec60d368290639910c6",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:4f19e9977c73d462e9520d6b679a81ce4e28c8007d6b55c547104524f46a7cb7",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:4f19e9977c73d462e9520d6b679a81ce4e28c8007d6b55c547104524f46a7cb7"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:4f19e9977c73d462e9520d6b679a81ce4e28c8007d6b55c547104524f46a7cb7"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "member-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "member-rpc-v0.3.79",
+      "digest": "sha256:ad85e4a7b13f682c58730a50f418fd18677530a5b836b10128047f5947c1914e",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "8ee44d2126c0450445212011775bbc7addd7102dcd751cbfc3bc6ff2673518ac",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:ad85e4a7b13f682c58730a50f418fd18677530a5b836b10128047f5947c1914e",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:ad85e4a7b13f682c58730a50f418fd18677530a5b836b10128047f5947c1914e"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:ad85e4a7b13f682c58730a50f418fd18677530a5b836b10128047f5947c1914e"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "memberinsight-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "memberinsight-rpc-v0.1.8",
+      "digest": "sha256:7bb78d4b5edafe91757314b4380cb674948a19a3d9d47beea3ac3bd9ba454fcf",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "b1a914a0f988efbbc7e709912ba0db6968ed8c7eb5f7be41b01d3a1371a6eaa6",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:7bb78d4b5edafe91757314b4380cb674948a19a3d9d47beea3ac3bd9ba454fcf",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:7bb78d4b5edafe91757314b4380cb674948a19a3d9d47beea3ac3bd9ba454fcf"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:7bb78d4b5edafe91757314b4380cb674948a19a3d9d47beea3ac3bd9ba454fcf"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "notification-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "notification-api-v0.3.140",
+      "digest": "sha256:c7fdc8de993bd4659bbd818405b99a58c99869d889bebe6f05224896175e95eb",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "af236c13256e70c2f04eac7fe73aa6f77f9642aaae2ea23e4cab144b25b27656",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:c7fdc8de993bd4659bbd818405b99a58c99869d889bebe6f05224896175e95eb",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:c7fdc8de993bd4659bbd818405b99a58c99869d889bebe6f05224896175e95eb"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:c7fdc8de993bd4659bbd818405b99a58c99869d889bebe6f05224896175e95eb"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "notification-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "notification-rpc-v0.3.70",
+      "digest": "sha256:674ce65be813943b68363a13b9792a208d2aa9bdd12984392388c1c4f213cfd4",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "c7bed4d32d51dd3c09d521a50c913649280e153076ee0065db2b0dc63ed1a817",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:674ce65be813943b68363a13b9792a208d2aa9bdd12984392388c1c4f213cfd4",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:674ce65be813943b68363a13b9792a208d2aa9bdd12984392388c1c4f213cfd4"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:674ce65be813943b68363a13b9792a208d2aa9bdd12984392388c1c4f213cfd4"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "order-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "order-api-v0.3.206",
+      "digest": "sha256:9bd420244e32d1adab314b3f3dbf37314b844d535d32aa0ae06b2a57729f0bca",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "acff78421238b1656c88c0944afefaff7dceaa7fe209facce1d1c3d97845fc59",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:9bd420244e32d1adab314b3f3dbf37314b844d535d32aa0ae06b2a57729f0bca",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:9bd420244e32d1adab314b3f3dbf37314b844d535d32aa0ae06b2a57729f0bca"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:9bd420244e32d1adab314b3f3dbf37314b844d535d32aa0ae06b2a57729f0bca"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "order-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "order-rpc-v0.3.122",
+      "digest": "sha256:03ae7e5764001b17ee4e60aac4d36603e9b97f75324e703f8b7efab7bc7a6dae",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "6666b0b19b44fd00db31c9ad0297fc9bd276fb45e17954a5ad14f4e6f091ebf5",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:03ae7e5764001b17ee4e60aac4d36603e9b97f75324e703f8b7efab7bc7a6dae",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:03ae7e5764001b17ee4e60aac4d36603e9b97f75324e703f8b7efab7bc7a6dae"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:03ae7e5764001b17ee4e60aac4d36603e9b97f75324e703f8b7efab7bc7a6dae"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "orderexport-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "orderexport-rpc-v0.1.10",
+      "digest": "sha256:9cf7642e0e1efb78b9598121c1b25542166acbd1a665a22eb2c63d3f384f9fe0",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "ffcd3d03e8b820587aba1a9e2026d6ffe9a38d96a5a5a798bead7312405fde1a",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:9cf7642e0e1efb78b9598121c1b25542166acbd1a665a22eb2c63d3f384f9fe0",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:9cf7642e0e1efb78b9598121c1b25542166acbd1a665a22eb2c63d3f384f9fe0"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:9cf7642e0e1efb78b9598121c1b25542166acbd1a665a22eb2c63d3f384f9fe0"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "organization-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "organization-api-v0.3.178",
+      "digest": "sha256:451899f99032fa818e7f768d6e0fcb44b612c1e9a32e742e556aee9cad1c6276",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "b7bbc1d685ab99852357e80840fe56d456654f36a926c7baca1e3254ee603969",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:451899f99032fa818e7f768d6e0fcb44b612c1e9a32e742e556aee9cad1c6276",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:451899f99032fa818e7f768d6e0fcb44b612c1e9a32e742e556aee9cad1c6276"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:451899f99032fa818e7f768d6e0fcb44b612c1e9a32e742e556aee9cad1c6276"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "organization-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "organization-rpc-v0.3.158",
+      "digest": "sha256:149c85b013dcf840d806e5cd59fda13e6eb43d6e42b8789c708c238009b8322e",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "c949ba1d1d7fe27e210daa762923f35373ad73b78fc97dbb81f238289ade3109",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:149c85b013dcf840d806e5cd59fda13e6eb43d6e42b8789c708c238009b8322e",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:149c85b013dcf840d806e5cd59fda13e6eb43d6e42b8789c708c238009b8322e"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:149c85b013dcf840d806e5cd59fda13e6eb43d6e42b8789c708c238009b8322e"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "orgrole-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "orgrole-rpc-v0.3.93",
+      "digest": "sha256:2535535e36481eb9043fc1427734b460097ab9ebffc2f10d208656596aafe0e6",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "476dc620bc9baa8645f25e4696dbdd17082ea9854cd67c299361e35647cab3dc",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:2535535e36481eb9043fc1427734b460097ab9ebffc2f10d208656596aafe0e6",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:2535535e36481eb9043fc1427734b460097ab9ebffc2f10d208656596aafe0e6"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:2535535e36481eb9043fc1427734b460097ab9ebffc2f10d208656596aafe0e6"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "payment-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "payment-api-v0.3.250",
+      "digest": "sha256:562f0fb3ee683335280392d09433e5216ff67fb40032504f619507781c93cb02",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "3757e1ac2e5889caa3947a10ba7b1508eb115a914c72288f2a5f55d2cddb00d9",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:562f0fb3ee683335280392d09433e5216ff67fb40032504f619507781c93cb02",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:562f0fb3ee683335280392d09433e5216ff67fb40032504f619507781c93cb02"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:562f0fb3ee683335280392d09433e5216ff67fb40032504f619507781c93cb02"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "payment-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "payment-rpc-v0.3.170",
+      "digest": "sha256:fe4317f5e986525c533bb2cb4fa3511d8ebeecd1566b912021d654a693b470da",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "c3b5741e5439b050bcb66aacbfb926d975b89e64d3dc116f948db02a62c84883",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:fe4317f5e986525c533bb2cb4fa3511d8ebeecd1566b912021d654a693b470da",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:fe4317f5e986525c533bb2cb4fa3511d8ebeecd1566b912021d654a693b470da"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:fe4317f5e986525c533bb2cb4fa3511d8ebeecd1566b912021d654a693b470da"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "permission-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "permission-api-v0.3.177",
+      "digest": "sha256:cad2d68585cf883dac744d812be95cf8b375e96b85aadd782d847c9f64e1bb15",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "1a4d45456bc81c340b5427cce5e1b391411f2b0d46559fbe8abaf5b2ea74e0f9",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:cad2d68585cf883dac744d812be95cf8b375e96b85aadd782d847c9f64e1bb15",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:cad2d68585cf883dac744d812be95cf8b375e96b85aadd782d847c9f64e1bb15"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:cad2d68585cf883dac744d812be95cf8b375e96b85aadd782d847c9f64e1bb15"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "permission-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "permission-rpc-v0.3.107",
+      "digest": "sha256:919ea50e984daa47ba92865555b72c436dc69b1d105ae0c3f1fb45fffdc7e840",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "ab19d1bf08d14000be74e1604da7dc4ab122a97fd96693bbea6d0520a1b8ff64",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:919ea50e984daa47ba92865555b72c436dc69b1d105ae0c3f1fb45fffdc7e840",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:919ea50e984daa47ba92865555b72c436dc69b1d105ae0c3f1fb45fffdc7e840"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:919ea50e984daa47ba92865555b72c436dc69b1d105ae0c3f1fb45fffdc7e840"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "platformwallet-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "platformwallet-api-v0.3.138",
+      "digest": "sha256:285ab74618077b5b4a47140b56b723d26df98ca51ed9c5b13fce58152daf0e6d",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "293a729fc781a87f52d6012cd4a52f5d4c64175d13e9634cdbad93559b4e83d9",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:285ab74618077b5b4a47140b56b723d26df98ca51ed9c5b13fce58152daf0e6d",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:285ab74618077b5b4a47140b56b723d26df98ca51ed9c5b13fce58152daf0e6d"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:285ab74618077b5b4a47140b56b723d26df98ca51ed9c5b13fce58152daf0e6d"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "platformwallet-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "platformwallet-rpc-v0.3.71",
+      "digest": "sha256:3a99be0fb0e2a22362018d08abe6cb02afe515dcfa6dc354f21da0e956f81d88",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "ee15febd1eae143a9c9d5fb8f85e72c3c3535a40850026d3c3f2dd6bf956e498",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:3a99be0fb0e2a22362018d08abe6cb02afe515dcfa6dc354f21da0e956f81d88",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:3a99be0fb0e2a22362018d08abe6cb02afe515dcfa6dc354f21da0e956f81d88"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:3a99be0fb0e2a22362018d08abe6cb02afe515dcfa6dc354f21da0e956f81d88"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "pricing-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "pricing-api-v0.3.149",
+      "digest": "sha256:4a36b8a43187ac49716c0a23766cc216d30c6c79bf8c8208d6b66ae45bd4ac04",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "6a21512842e8d5b83a8c06b73b3ced272bb73b852eac29980d3dc0d5a617b45e",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:4a36b8a43187ac49716c0a23766cc216d30c6c79bf8c8208d6b66ae45bd4ac04",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:4a36b8a43187ac49716c0a23766cc216d30c6c79bf8c8208d6b66ae45bd4ac04"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:4a36b8a43187ac49716c0a23766cc216d30c6c79bf8c8208d6b66ae45bd4ac04"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "pricing-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "pricing-rpc-v0.3.78",
+      "digest": "sha256:da085a2f3786b22080860fb4d6a970285f4ff5dc143c9f4a6febc07ee5a7c978",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "661ae2aab516412a7fab011fd4319671160349fdba763f64108d7f42c8f4f7ad",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:da085a2f3786b22080860fb4d6a970285f4ff5dc143c9f4a6febc07ee5a7c978",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:da085a2f3786b22080860fb4d6a970285f4ff5dc143c9f4a6febc07ee5a7c978"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:da085a2f3786b22080860fb4d6a970285f4ff5dc143c9f4a6febc07ee5a7c978"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "product-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "product-api-v0.3.177",
+      "digest": "sha256:b9fa5a3b6fcf6d993627c0601d1ce2f4d2732ff5bb2882ea12db5a5d0293fc3b",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "182485fd5557fcc37490f4f17c94b25b358372e091e5b4ba3d6f1d280e2ac532",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:b9fa5a3b6fcf6d993627c0601d1ce2f4d2732ff5bb2882ea12db5a5d0293fc3b",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:b9fa5a3b6fcf6d993627c0601d1ce2f4d2732ff5bb2882ea12db5a5d0293fc3b"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:b9fa5a3b6fcf6d993627c0601d1ce2f4d2732ff5bb2882ea12db5a5d0293fc3b"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "product-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "product-rpc-v0.3.115",
+      "digest": "sha256:320d64ba7dd0f6a7beaeb05d6bd99daf6037c3ae045b43b41d8e7c67052c0fd2",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "e9d1b928636f4386b0e1abc3d4d0540a77fc1b30312affbd06cfffe923b20ec3",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:320d64ba7dd0f6a7beaeb05d6bd99daf6037c3ae045b43b41d8e7c67052c0fd2",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:320d64ba7dd0f6a7beaeb05d6bd99daf6037c3ae045b43b41d8e7c67052c0fd2"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:320d64ba7dd0f6a7beaeb05d6bd99daf6037c3ae045b43b41d8e7c67052c0fd2"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "promotion-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "promotion-api-v0.3.149",
+      "digest": "sha256:f30e07588dce231a2ff6463b2dd306e1f0fa7d8178b6f564418238a4120f4e37",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "9ae8cc304acc546d85d29fea5e93622a40e23880634a12101b69ed4f2dcfbb4a",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:f30e07588dce231a2ff6463b2dd306e1f0fa7d8178b6f564418238a4120f4e37",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:f30e07588dce231a2ff6463b2dd306e1f0fa7d8178b6f564418238a4120f4e37"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:f30e07588dce231a2ff6463b2dd306e1f0fa7d8178b6f564418238a4120f4e37"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "promotion-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "promotion-rpc-v0.3.77",
+      "digest": "sha256:98d12b6e0e826229cd6ae2e4f51c06e60e62a7a66777a693bf231da7924892fd",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "0cbc2b230aa22ecd9266ccb016b51f5b0dbb05bdca45af7a91f265ffd47a4ee4",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:98d12b6e0e826229cd6ae2e4f51c06e60e62a7a66777a693bf231da7924892fd",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:98d12b6e0e826229cd6ae2e4f51c06e60e62a7a66777a693bf231da7924892fd"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:98d12b6e0e826229cd6ae2e4f51c06e60e62a7a66777a693bf231da7924892fd"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "report-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "report-api-v0.3.140",
+      "digest": "sha256:9e961eb95b20403d3ca80950903964d0b2f5fc9a48077ff5247cad8bf37ac9cb",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "d66a0feefd6f08fd021a95f8c0d15453baf877b5f4cef5696d9181cc0d59204d",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:9e961eb95b20403d3ca80950903964d0b2f5fc9a48077ff5247cad8bf37ac9cb",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:9e961eb95b20403d3ca80950903964d0b2f5fc9a48077ff5247cad8bf37ac9cb"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:9e961eb95b20403d3ca80950903964d0b2f5fc9a48077ff5247cad8bf37ac9cb"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "report-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "report-rpc-v0.3.74",
+      "digest": "sha256:d3e9b510d829fcd01d7b6ab5f66462a61405d24e12ebae997185948b38cd0a5e",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "36b5b8a9f9d73b99af67127529e564c02e85b6adead49f6857b49ccd05b2a857",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:d3e9b510d829fcd01d7b6ab5f66462a61405d24e12ebae997185948b38cd0a5e",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:d3e9b510d829fcd01d7b6ab5f66462a61405d24e12ebae997185948b38cd0a5e"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:d3e9b510d829fcd01d7b6ab5f66462a61405d24e12ebae997185948b38cd0a5e"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "role-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "role-api-v0.3.149",
+      "digest": "sha256:26468e64c8434e34f5d738bea5821fc4d48265dc327f843c0faa17642d752f34",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "3afa7f9c2c9626cc981a34277bd2f3e60a6102370ddfcf973098e313211c702a",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:26468e64c8434e34f5d738bea5821fc4d48265dc327f843c0faa17642d752f34",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:26468e64c8434e34f5d738bea5821fc4d48265dc327f843c0faa17642d752f34"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:26468e64c8434e34f5d738bea5821fc4d48265dc327f843c0faa17642d752f34"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "user-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "user-api-v0.3.143",
+      "digest": "sha256:dc6c3356d755f9a77857d616851c9757c1b2e81fb811628346a688d91d55d240",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "91528f778a2b3dc4939bf1b7c62b7a27f6d12efbfac13896411fdbb7259d8e53",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:dc6c3356d755f9a77857d616851c9757c1b2e81fb811628346a688d91d55d240",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:dc6c3356d755f9a77857d616851c9757c1b2e81fb811628346a688d91d55d240"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:dc6c3356d755f9a77857d616851c9757c1b2e81fb811628346a688d91d55d240"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "user-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "user-rpc-v0.3.102",
+      "digest": "sha256:e108a31fa10d99da432cb9fa02a59f870c3e4ae2541219c082a2371f2e698754",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "030a3bf20eace5a6b1afbeda8d567a6bf43882484856e04b69658b5da273fc0a",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:e108a31fa10d99da432cb9fa02a59f870c3e4ae2541219c082a2371f2e698754",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:e108a31fa10d99da432cb9fa02a59f870c3e4ae2541219c082a2371f2e698754"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:e108a31fa10d99da432cb9fa02a59f870c3e4ae2541219c082a2371f2e698754"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "userrole-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "userrole-rpc-v0.3.98",
+      "digest": "sha256:7c94e14b48685d27fb64c776300d2910de5ff36c9942af2df16e1db6eff5f720",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "5891aecd082065c1514dcf808509be763fb05afeafcabf8025a28f1e4f31207b",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:7c94e14b48685d27fb64c776300d2910de5ff36c9942af2df16e1db6eff5f720",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:7c94e14b48685d27fb64c776300d2910de5ff36c9942af2df16e1db6eff5f720"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:7c94e14b48685d27fb64c776300d2910de5ff36c9942af2df16e1db6eff5f720"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "wallet-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "wallet-api-v0.3.139",
+      "digest": "sha256:36e15d99ea3e419fc8500b6e91aac07ff2240aa56c679e4482b67310d5d51743",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "d8ccf0c04e095d984c25a7fd9a36a48b72bc0e0714cfb3a09a457d6329ad8c31",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:36e15d99ea3e419fc8500b6e91aac07ff2240aa56c679e4482b67310d5d51743",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:36e15d99ea3e419fc8500b6e91aac07ff2240aa56c679e4482b67310d5d51743"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:36e15d99ea3e419fc8500b6e91aac07ff2240aa56c679e4482b67310d5d51743"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "wallet-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "wallet-rpc-v0.3.79",
+      "digest": "sha256:7cc17e5973dc8805c2a6d96ca57f5373f96a75e5f101426b5870c3dd140bf17e",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "acb2fb2302554b30bc1d43ffa7ce559e59b3ef59d61ae0d6101aaf91e0a566a0",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:7cc17e5973dc8805c2a6d96ca57f5373f96a75e5f101426b5870c3dd140bf17e",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:7cc17e5973dc8805c2a6d96ca57f5373f96a75e5f101426b5870c3dd140bf17e"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:7cc17e5973dc8805c2a6d96ca57f5373f96a75e5f101426b5870c3dd140bf17e"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "wechat-api",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "wechat-api-v0.3.148",
+      "digest": "sha256:803f409124acc20cbf42fa573319b63ea7a89b7828a66f3d5353b2a6631abfbd",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "54edefee0ae713d1eb2522a01343e3a0aa2f698d2ed0f0f1c8a2af546411213b",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:803f409124acc20cbf42fa573319b63ea7a89b7828a66f3d5353b2a6631abfbd",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:803f409124acc20cbf42fa573319b63ea7a89b7828a66f3d5353b2a6631abfbd"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:803f409124acc20cbf42fa573319b63ea7a89b7828a66f3d5353b2a6631abfbd"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "6177b481173eb800146b571a26d66080c2ada6ee",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "873e882e561c0e1d70960237f833b4abc65a982a",
+      "runID": "50827334507",
+      "attempt": "1",
+      "service": "wechat-rpc",
+      "repository": "registry.cloudlinkpos.com/sdbcbt/cloudlinkpos",
+      "tag": "wechat-rpc-v0.3.86",
+      "digest": "sha256:5af7bf8ad3709ae4167556f596a2814b992ee3af70a6261345710b5c37d5582d",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "85d8f4fa6f086170f7a34f04b703ba4402b11f30ff58ba758962160849a7a9e0",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:5af7bf8ad3709ae4167556f596a2814b992ee3af70a6261345710b5c37d5582d",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:5af7bf8ad3709ae4167556f596a2814b992ee3af70a6261345710b5c37d5582d"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:5af7bf8ad3709ae4167556f596a2814b992ee3af70a6261345710b5c37d5582d"
+      }
+    }
+  ]
+}
