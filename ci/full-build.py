@@ -33,6 +33,7 @@ PLATFORMS = ('linux/amd64',)
 # 推送前的网络步骤（读源码、读私库标签、拉基础镜像、编译）遇到偶发网络故障时重试。
 RETRY_ATTEMPTS = 2  # 总共最多 2 次：失败后只再试 1 次
 RETRY_WAIT_SECONDS = 30
+PUSH_ATTEMPTS = 3  # 整批几十个服务有一个推送失败就全部作废，推送总共最多 3 次
 # GHCR 原始镜像发布到私有包，经 Cloudflare 回源核验后生成正式收据。
 SLEEP = time.sleep
 
@@ -91,7 +92,8 @@ def push_image(client, version, folder, env):
     """只向 GHCR 推送原始镜像，不输出可能含私有内容的 Docker 响应。"""
     reference = ORIGIN_IMAGE + ':' + version
     run(['docker', 'tag', 'local-fullbuild:build', reference], env=env)
-    run(['docker', 'push', reference], env=env, timeout=20 * 60)
+    # 推送偶发网络失败时重试：同一镜像推同一标签可重复执行，已传完的层会跳过，标签和摘要不变。
+    retry('推送固定版本', lambda: run(['docker', 'push', reference], env=env, timeout=20 * 60), (RuntimeError,), PUSH_ATTEMPTS)
     values = json.loads(run(['docker', 'image', 'inspect', reference, '--format', '{{json .RepoDigests}}'], env=env))
     digests = [value.split('@', 1)[1] for value in values if value.startswith(ORIGIN_IMAGE + '@')]
     if len(digests) != 1 or not re.fullmatch('sha256:[0-9a-f]{64}', digests[0]):
