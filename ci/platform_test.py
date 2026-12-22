@@ -66,7 +66,7 @@ class SingleArchitecturePlan(unittest.TestCase):
             catalog = SimpleNamespace(SERVICES={'user-api': 'api/user'}, CI_IMAGE_PLATFORMS=BOTH, parse_platforms=str)
             output = Path(directory) / 'out'
             (Path(directory) / 'manifest.yaml').write_text(json.dumps({'releasePolicy': {'grayRequired': False, 'generation': 2}}))
-            env = {'GITHUB_OUTPUT': str(output), 'SOURCE_SERVICES': 'user-api', 'SOURCE_SHA': 'b' * 40, 'PUBLISH_RECEIPTS': 'true'}
+            env = {'GITHUB_OUTPUT': str(output), 'GITHUB_RUN_ATTEMPT': '1', 'SOURCE_SERVICES': 'user-api', 'SOURCE_SHA': 'b' * 40, 'PUBLISH_RECEIPTS': 'true'}
             cwd = os.getcwd()
             os.chdir(directory)
             try:
@@ -144,7 +144,7 @@ class HistoricalIndex(unittest.TestCase):
             return 200, {'Docker-Content-Digest': sha(raw)}, raw
         with patch.object(DELIVERY.SOURCE, 'pull_token', return_value='oidc'), patch.object(DELIVERY, 'request', side_effect=request), self.assertRaisesRegex(ValueError, 'OCI_PLATFORM_INDEX_UNEXPECTED'):
             DELIVERY.verify('user-api-v1.2.4', sha(raw), raw)
-        env = {'SOURCE_SHA': 's', 'GITHUB_SHA': 'w', 'GITHUB_RUN_ID': '1', 'GITHUB_RUN_ATTEMPT': '1', 'EXPECTED_MATRIX': json.dumps({'include': [{'service': 'user-api'}]})}
+        env = {'SOURCE_SHA': 's', 'GITHUB_SHA': 'w', 'GITHUB_RUN_ID': '1', 'GITHUB_RUN_ATTEMPT': '1', 'PLAN_ATTEMPT': '1', 'EXPECTED_MATRIX': json.dumps({'include': [{'service': 'user-api'}]})}
         item = {'service': 'user-api', 'tag': 'user-api-v1.2.4', 'digest': 'sha256:' + 'd' * 64, 'sourceSHA': 's', 'schema': 'cloudlinkpos.public-full-build/v1', 'runID': '1', 'attempt': '1', 'workflowSHA': 'w'}
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
@@ -162,7 +162,7 @@ class Receipts(unittest.TestCase):
     def execute(self, plan_extra=None, receipt_extra=None, expected='linux/amd64'):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            env = {'GITHUB_SHA': 'c' * 40, 'GITHUB_RUN_ID': '123', 'GITHUB_RUN_ATTEMPT': '2', 'EXPECTED_PLATFORMS': expected}
+            env = {'GITHUB_SHA': 'c' * 40, 'GITHUB_RUN_ID': '123', 'GITHUB_RUN_ATTEMPT': '2', 'PLAN_ATTEMPT': '2', 'EXPECTED_PLATFORMS': expected}
             plan = {'schema': 'cloudlinkpos.public-source-plan/v1', 'sourceSHA': 'b' * 40, 'beforeSHA': 'a' * 40, 'expectedServices': ['user-api'], 'publicationPolicy': {'grayRequired': False, 'generation': 1}, **(plan_extra or {})}
             digest = 'sha256:' + 'd' * 64
             evidence = {'authenticated_read': True, 'anonymous_pull_denied': True, 'image_digest': digest}

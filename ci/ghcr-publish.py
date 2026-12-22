@@ -18,6 +18,11 @@ ACCEPT = ', '.join(MANIFEST_TYPES + INDEX_TYPES)
 DIGEST = re.compile('sha256:[0-9a-f]{64}')
 
 
+def unavailable(status, missing=False):
+    """只有限流和服务端错误算暂时不可用；missing=True 时刚推送版本的 404 也允许等待其可见。"""
+    return status in (408, 429) or status >= 500 or (missing and status == 404)
+
+
 def is_index(manifest):
     return isinstance(manifest, dict) and manifest.get('mediaType') in INDEX_TYPES
 
@@ -40,11 +45,11 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def request(url, headers=None, data=None, method='GET'):
+def request(url, headers=None, data=None, method='GET', *, status_only=False):
     headers = {'User-Agent': 'cloudlinkpos-registry/1.0', **(headers or {})}
     try:
         with urllib.request.build_opener(NoRedirect()).open(urllib.request.Request(url, headers=headers, data=data, method=method), timeout=60) as response:
-            return response.status, dict(response.headers), response.read(2 * 1024 * 1024)
+            return response.status, dict(response.headers), b'' if status_only else response.read(2 * 1024 * 1024)
     except urllib.error.HTTPError as error:
         return error.code, dict(error.headers), b''
 
@@ -59,7 +64,7 @@ def token(anonymous=False):
     if anonymous and status in (401, 403):
         return None
     if status != 200:
-        raise ValueError('GHCR_TOKEN_FAILED')
+        raise ValueError('GHCR_TOKEN_UNAVAILABLE' if unavailable(status) else 'GHCR_TOKEN_FAILED')
     result = json.loads(raw)
     return result.get('token') or result['access_token']
 
@@ -105,7 +110,7 @@ class Registry:
     def manifest(self, reference):
         status, _, raw = self.authenticated('/v2/' + self.repository + '/manifests/' + reference)
         if status != 200:
-            raise ValueError('GHCR_MANIFEST_READ_FAILED')
+            raise ValueError('GHCR_MANIFEST_UNAVAILABLE' if unavailable(status, missing=True) else 'GHCR_MANIFEST_READ_FAILED')
         return raw
 
     def verify_image(self, reference, digest):
@@ -128,7 +133,9 @@ class Registry:
         headers = {'Accept': ACCEPT}
         if anonymous:
             headers['Authorization'] = 'Bearer ' + anonymous
-        status, _, _ = request('https://ghcr.io/v2/' + self.repository + '/manifests/' + digest, headers)
+        status, _, _ = request('https://ghcr.io/v2/' + self.repository + '/manifests/' + digest, headers, status_only=True)
+        if unavailable(status):
+            raise ValueError('GHCR_ANONYMOUS_STATE_UNAVAILABLE')
         if status not in (401, 403):
             raise ValueError('GHCR_ANONYMOUS_READ_NOT_DENIED')
         return {'authenticated_read': True, 'anonymous_pull_denied': True, 'image_digest': digest}

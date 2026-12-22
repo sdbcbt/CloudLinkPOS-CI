@@ -2,15 +2,18 @@
 import base64
 import importlib.util
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
+import ssl
 import sys
 import shutil
 import tempfile
 import time
+import urllib.error
 import urllib.parse
 
 ROOT = Path('source').resolve()
@@ -33,6 +36,7 @@ PLATFORMS = ('linux/amd64',)
 # 推送前的网络步骤（读源码、读私库标签、拉基础镜像、编译）遇到偶发网络故障时重试。
 RETRY_ATTEMPTS = 2  # 总共最多 2 次：失败后只再试 1 次
 RETRY_WAIT_SECONDS = 30
+VERIFY_ATTEMPTS = 3  # 推送后的只读回读核验总共最多 3 次
 PUSH_ATTEMPTS = 3  # 整批几十个服务有一个推送失败就全部作废，推送总共最多 3 次
 # GHCR 原始镜像发布到私有包，经 Cloudflare 回源核验后生成正式收据。
 SLEEP = time.sleep
@@ -47,6 +51,29 @@ def retry(stage, action, retryable=(Exception,), attempts=None):
             if attempt == attempts:
                 raise
             print('::warning::' + stage + '失败，第 ' + str(attempt) + ' 次重试', flush=True)
+            SLEEP(RETRY_WAIT_SECONDS * attempt)
+
+
+def transient(error):
+    """区分瞬时故障与确定性结论：匿名可读、摘要不符、清单无效等已确认的错误必须立即停止，不得靠重试掩盖。"""
+    if isinstance(getattr(error, 'reason', error), ssl.SSLCertVerificationError):
+        return False
+    if isinstance(error, urllib.error.HTTPError):
+        return error.code in (408, 429) or 500 <= error.code < 600
+    if isinstance(error, (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException)):
+        return True
+    return isinstance(error, ValueError) and re.fullmatch('(?:GHCR|OCI)_[A-Z_]+_UNAVAILABLE|OCI_DELIVERY_NETWORK_FAILED|OIDC_HTTP_(?:408|429|5[0-9]{2})', str(error)) is not None
+
+
+def verify_published(stage, action):
+    """对已推送版本做只读核验，仅瞬时故障重试；不重新推送，也不占用新的版本号。"""
+    for attempt in range(1, VERIFY_ATTEMPTS + 1):
+        try:
+            return action()
+        except Exception as error:
+            if attempt == VERIFY_ATTEMPTS or not transient(error):
+                raise
+            print('::warning::' + stage + '暂时不可用，第 ' + str(attempt) + ' 次重试', flush=True)
             SLEEP(RETRY_WAIT_SECONDS * attempt)
 
 
@@ -391,10 +418,9 @@ def build(service):
             STAGE = '发布并回读固定版本'
             print(STAGE, flush=True)
             digest = push_image(client, version, folder, env)
-            raw = client.verify_image(version, digest)
-            origin_evidence = client.prove_private(digest)
+            raw, origin_evidence = verify_published(STAGE, lambda: (client.verify_image(version, digest), client.prove_private(digest)))
             STAGE = '通过生产域名回读原始镜像'
-            evidence = delivery.verify(version, digest, raw)
+            evidence = verify_published(STAGE, lambda: delivery.verify(version, digest, raw))
         finally:
             run(['docker', 'logout', REGISTRY], env=env)
         receipt = {'schema': 'cloudlinkpos.public-full-build/v1', 'sourceRepository': 'sdbcbt/CloudLinkPOS', 'sourceSHA': os.environ['SOURCE_SHA'], 'buildRepository': os.environ['GITHUB_REPOSITORY'], 'workflowSHA': os.environ['GITHUB_SHA'], 'runID': os.environ['GITHUB_RUN_ID'], 'attempt': os.environ['GITHUB_RUN_ATTEMPT'], 'service': service, 'repository': IMAGE, 'tag': version, 'digest': digest, 'privateEvidence': evidence, 'origin': {'repository': ORIGIN_IMAGE, 'digest': digest, 'privateEvidence': origin_evidence}, 'tagPolicy': 'version-and-latest-v1', 'metadataSHA256': hashlib.sha256((output / 'release.json').read_bytes()).hexdigest()}
@@ -434,6 +460,8 @@ def main():
         with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
             out.write('matrix=' + json.dumps({'include': [{'service': name} for name in names]}) + '\n')
             out.write('has_services=' + str(bool(names)).lower() + '\n')
+            # 只重跑失败任务时本任务不再执行，后续任务据此读取原计划并拒绝更早的收据。
+            out.write('attempt=' + os.environ['GITHUB_RUN_ATTEMPT'] + '\n')
             out.write('platforms=' + ','.join(platforms) + '\n')
         if os.environ.get('PUBLISH_RECEIPTS') == 'true':
             policy = release_policy((ROOT / MANIFEST).read_text(), deploy_manifest())

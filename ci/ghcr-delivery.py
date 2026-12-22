@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import ssl
 import sys
 import time
 import urllib.error
@@ -18,6 +19,9 @@ DIGEST = re.compile(r'sha256:[0-9a-f]{64}')
 spec = importlib.util.spec_from_file_location('registry_source', Path(__file__).with_name('ghcr-delivery-auth.py'))
 SOURCE = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(SOURCE)
+spec = importlib.util.spec_from_file_location('receipt_attempts', Path(__file__).with_name('receipt-attempts.py'))
+ATTEMPTS = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ATTEMPTS)
 
 
 def request(path, *, method='GET', token=None):
@@ -32,14 +36,16 @@ def request(path, *, method='GET', token=None):
         req = urllib.request.Request(ORIGIN + BASE + path, headers=headers, method=method)
         try:
             with opener.open(req, timeout=35) as response:
-                raw = response.read(65537) if method == 'GET' else b''
+                raw = response.read(65537) if token and method == 'GET' else b''
                 if len(raw) > 65536:
                     raise ValueError('OCI_DELIVERY_BODY_TOO_LARGE')
                 return response.status, response.headers, raw
         except urllib.error.HTTPError as error:
-            if error.code not in (429, 502, 503, 504) or attempt == 2:
+            if error.code not in (408, 429, 502, 503, 504) or attempt == 2:
                 return error.code, error.headers, b''
-        except (urllib.error.URLError, TimeoutError, ConnectionError):
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+            if isinstance(getattr(error, 'reason', error), ssl.SSLCertVerificationError):
+                raise ValueError('OCI_DELIVERY_CERTIFICATE_INVALID') from None
             if attempt == 2:
                 raise ValueError('OCI_DELIVERY_NETWORK_FAILED') from None
         time.sleep((1, 3)[attempt])
@@ -56,6 +62,8 @@ def preflight():
 def verify_manifest(reference, digest, raw, token):
     path = '/manifests/' + reference
     status, headers, received = request(path, token=token)
+    if SOURCE.GHCR.unavailable(status, missing=True):
+        raise ValueError('OCI_DELIVERY_READBACK_UNAVAILABLE')
     if status != 200 or headers.get('Docker-Content-Digest') != digest or received != raw:
         raise ValueError('OCI_DELIVERY_READBACK_FAILED')
 
@@ -78,10 +86,14 @@ def verify(version, digest, raw):
         if not DIGEST.fullmatch(layer_digest) or type(item['size']) is not int or item['size'] < 0:
             raise ValueError('OCI_BLOB_DESCRIPTOR_INVALID')
         status, headers, _ = request('/blobs/' + layer_digest, method='HEAD', token=token)
+        if SOURCE.GHCR.unavailable(status, missing=True):
+            raise ValueError('OCI_DELIVERY_BLOB_UNAVAILABLE')
         if (status != 200 or headers.get('Docker-Content-Digest') != layer_digest
                 or headers.get('Docker-Content-Length', headers.get('Content-Length')) != str(item['size'])):
             raise ValueError('OCI_DELIVERY_BLOB_HEAD_FAILED')
     status, _, _ = request(path)
+    if SOURCE.GHCR.unavailable(status):
+        raise ValueError('OCI_ANONYMOUS_STATE_UNAVAILABLE')
     if status != 401:
         raise ValueError('OCI_ANONYMOUS_ACCESS_UNVERIFIED')
     return {'authenticated_read': True, 'anonymous_pull_denied': True, 'image_digest': digest}
@@ -97,14 +109,11 @@ def verify_batch(folder, env):
     names = {item['service'] for item in json.loads(env['EXPECTED_MATRIX'])['include']}
     expected_platforms(env)
     receipts = {}
-    for path in folder.glob('*.json'):
-        if path.name == 'source-build-plan.json':
-            continue
-        item = json.loads(path.read_text())
-        name, tag, digest = item['service'], item['tag'], item['digest']
-        if (name not in names or name in receipts or item['schema'] != 'cloudlinkpos.public-full-build/v1'
+    for name, item in ATTEMPTS.select(folder, env).items():
+        tag, digest = item['tag'], item['digest']
+        if (name not in names or item['schema'] != 'cloudlinkpos.public-full-build/v1'
                 or item['sourceSHA'] != env['SOURCE_SHA'] or item['workflowSHA'] != env['GITHUB_SHA']
-                or item['runID'] != env['GITHUB_RUN_ID'] or item['attempt'] != env['GITHUB_RUN_ATTEMPT']
+                or item['runID'] != env['GITHUB_RUN_ID']
                 or not re.fullmatch(re.escape(name) + r'-v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}', tag)
                 or not DIGEST.fullmatch(digest) or 'platforms' in item):
             raise ValueError('OCI_DELIVERY_BATCH_INVALID')

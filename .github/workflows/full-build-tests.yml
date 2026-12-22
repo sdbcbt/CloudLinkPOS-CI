@@ -1,10 +1,10 @@
 name: 全量构建与镜像推送测试
 on:
   pull_request:
-    paths: ['ci/full-build*', 'ci/pull-ci-base-image*', 'ci/registry-pilot*', 'ci/ghcr-publish*', 'ci/publish-receipts*', '.github/workflows/registry-pilot.yml', 'ci/registry-upload*', 'ci/official-registry*', 'ci/ghcr-delivery*', 'ci/workflow-receipts_test.py', 'ci/platform_test.py', 'ci/report-admin-failure*', 'ci/report-pos-failure.py', '.github/workflows/private-main.yml', '.github/workflows/full-version-build.yml', '.github/workflows/full-build-tests.yml', 'ci/arch-gate*', 'ci/quality-context*', '.github/workflows/private-quality.yml']
+    paths: ['ci/full-build*', 'ci/pull-ci-base-image*', 'ci/registry-pilot*', 'ci/ghcr-publish*', 'ci/publish-receipts*', 'ci/receipt-attempts*', '.github/workflows/registry-pilot.yml', 'ci/registry-upload*', 'ci/official-registry*', 'ci/ghcr-delivery*', 'ci/workflow-receipts_test.py', 'ci/platform_test.py', 'ci/report-admin-failure*', 'ci/report-pos-failure.py', '.github/workflows/private-main.yml', '.github/workflows/full-version-build.yml', '.github/workflows/full-build-tests.yml', 'ci/arch-gate*', 'ci/quality-context*', '.github/workflows/private-quality.yml']
   push:
     branches: [main]
-    paths: ['ci/full-build*', 'ci/pull-ci-base-image*', 'ci/registry-pilot*', 'ci/ghcr-publish*', 'ci/publish-receipts*', '.github/workflows/registry-pilot.yml', 'ci/registry-upload*', 'ci/official-registry*', 'ci/ghcr-delivery*', 'ci/workflow-receipts_test.py', 'ci/platform_test.py', 'ci/report-admin-failure*', 'ci/report-pos-failure.py', '.github/workflows/private-main.yml', '.github/workflows/full-version-build.yml', '.github/workflows/full-build-tests.yml', 'ci/arch-gate*', 'ci/quality-context*', '.github/workflows/private-quality.yml']
+    paths: ['ci/full-build*', 'ci/pull-ci-base-image*', 'ci/registry-pilot*', 'ci/ghcr-publish*', 'ci/publish-receipts*', 'ci/receipt-attempts*', '.github/workflows/registry-pilot.yml', 'ci/registry-upload*', 'ci/official-registry*', 'ci/ghcr-delivery*', 'ci/workflow-receipts_test.py', 'ci/platform_test.py', 'ci/report-admin-failure*', 'ci/report-pos-failure.py', '.github/workflows/private-main.yml', '.github/workflows/full-version-build.yml', '.github/workflows/full-build-tests.yml', 'ci/arch-gate*', 'ci/quality-context*', '.github/workflows/private-quality.yml']
 permissions:
   contents: read
 jobs:
@@ -29,6 +29,7 @@ jobs:
           python3 ci/ghcr-publish_test.py
           python3 ci/ghcr-delivery_test.py
           python3 ci/publish-receipts_test.py
+          python3 ci/receipt-attempts_test.py
           python3 ci/workflow-receipts_test.py
           python3 ci/platform_test.py
           python3 ci/registry-upload_test.py

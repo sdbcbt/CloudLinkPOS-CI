@@ -170,6 +170,39 @@ class Retry(unittest.TestCase):
             self.assertEqual(seen, [False, False])
 
 
+class VerifyPublished(unittest.TestCase):
+    def attempt(self, *results):
+        calls = []
+
+        def action():
+            result = results[len(calls)]
+            calls.append(1)
+            if isinstance(result, Exception):
+                raise result
+            return result
+        with patch.object(BUILD, 'SLEEP', lambda _: None):
+            try:
+                return BUILD.verify_published('核验', action), len(calls)
+            except Exception as error:
+                return error, len(calls)
+
+    def test_transient_failure_recovers_and_is_bounded(self):
+        for error in (TimeoutError(), ConnectionResetError(), BUILD.urllib.error.URLError('断开'), ValueError('GHCR_MANIFEST_UNAVAILABLE'), ValueError('OCI_DELIVERY_NETWORK_FAILED'), ValueError('OIDC_HTTP_408'), ValueError('OIDC_HTTP_503')):
+            with self.subTest(error=error):
+                self.assertEqual(self.attempt(error, 'ok'), ('ok', 2))
+        self.assertEqual(self.attempt(*[TimeoutError()] * 5)[1], BUILD.VERIFY_ATTEMPTS)
+
+    def test_certificate_failure_is_final(self):
+        error = BUILD.urllib.error.URLError(BUILD.ssl.SSLCertVerificationError())
+        self.assertEqual(self.attempt(error, 'ok'), (error, 1))
+
+    def test_confirmed_failure_is_never_retried(self):
+        for code in ('GHCR_ANONYMOUS_READ_NOT_DENIED', 'OCI_ANONYMOUS_ACCESS_UNVERIFIED', 'GHCR_DIGEST_MISMATCH', 'OCI_DELIVERY_READBACK_FAILED', 'OCI_PLATFORM_INDEX_UNEXPECTED', 'OIDC_HTTP_403', 'OIDC_CLAIMS_INVALID'):
+            with self.subTest(code=code):
+                error, calls = self.attempt(ValueError(code), 'ok')
+                self.assertEqual((str(error), calls), (code, 1))
+
+
 class Push(unittest.TestCase):
     def test_timeout_becomes_retryable_stage_failure(self):
         import subprocess

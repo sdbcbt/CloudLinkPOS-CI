@@ -1,5 +1,6 @@
 """只将已核验的版本元数据保存到公开收据分支，不读取或发布私有源码。"""
 import base64
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -10,6 +11,9 @@ import urllib.request
 REPO = 'sdbcbt/CloudLinkPOS-CI'
 BRANCH = 'source-build-receipts'
 IMAGE = 'registry.cloudlinkpos.com/sdbcbt/cloudlinkpos'
+spec = importlib.util.spec_from_file_location('receipt_attempts', Path(__file__).with_name('receipt-attempts.py'))
+ATTEMPTS = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ATTEMPTS)
 
 
 def require_single_platform(plan, env):
@@ -44,12 +48,9 @@ def build_batch(folder, env):
         raise ValueError('发布策略未绑定')
     require_single_platform(plan, env)
     receipts = {}
-    for path in folder.rglob('*.json'):
-        if path == plans[0]:
-            continue
-        item = json.loads(path.read_text())
-        name = item['service']
-        if name not in names or name in receipts or item['schema'] != 'cloudlinkpos.public-full-build/v1' or item['sourceRepository'] != 'sdbcbt/CloudLinkPOS' or item['buildRepository'] != REPO or item['sourceSHA'] != plan['sourceSHA'] or item['workflowSHA'] != env['GITHUB_SHA'] or item['runID'] != env['GITHUB_RUN_ID'] or item['attempt'] != env['GITHUB_RUN_ATTEMPT']:
+    # 只重跑失败任务时，已成功服务沿用同一次运行里较早尝试的收据；镜像已由 latest 推进步骤逐个按摘要复核。
+    for name, item in ATTEMPTS.select(folder, env).items():
+        if name not in names or item['schema'] != 'cloudlinkpos.public-full-build/v1' or item['sourceRepository'] != 'sdbcbt/CloudLinkPOS' or item['buildRepository'] != REPO or item['sourceSHA'] != plan['sourceSHA'] or item['workflowSHA'] != env['GITHUB_SHA'] or item['runID'] != env['GITHUB_RUN_ID']:
             raise ValueError('收据与本次构建不一致')
         evidence = item['privateEvidence']
         if item['repository'] != IMAGE or not re.fullmatch(re.escape(name) + r'-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', item['tag']) or not re.fullmatch('sha256:[0-9a-f]{64}', item['digest']) or item['tagPolicy'] != 'version-and-latest-v1' or evidence.get('authenticated_read') is not True or evidence.get('anonymous_pull_denied') is not True or evidence.get('image_digest') != item['digest']:

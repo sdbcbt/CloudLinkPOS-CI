@@ -18,6 +18,28 @@ HEADERS = {'Docker-Content-Digest': DIGEST}
 
 
 class DeliveryVerification(unittest.TestCase):
+    @patch.object(DELIVERY.urllib.request, 'build_opener')
+    def test_anonymous_success_does_not_wait_for_body(self, opener):
+        open_url = opener.return_value.open
+        response = open_url.return_value.__enter__.return_value
+        response.status = 200
+        response.headers = {'Docker-Content-Length': '123', 'Docker-Content-Digest': BLOB}
+        response.read.side_effect = TimeoutError()
+        open_url.side_effect = [open_url.return_value, open_url.return_value,
+                                DELIVERY.urllib.error.HTTPError('test', 401, '', {}, None)]
+        with patch.object(DELIVERY, 'verify_manifest'), patch.object(DELIVERY.SOURCE, 'pull_token', return_value='oidc'), patch.object(DELIVERY.time, 'sleep'), self.assertRaisesRegex(ValueError, 'OCI_ANONYMOUS_ACCESS_UNVERIFIED'):
+            DELIVERY.verify('admin-v0.3.128', DIGEST, MANIFEST)
+        self.assertEqual(open_url.call_count, 2)
+        response.read.assert_not_called()
+
+    @patch.object(DELIVERY.urllib.request, 'build_opener')
+    def test_certificate_failure_is_final(self, opener):
+        open_url = opener.return_value.open
+        open_url.side_effect = DELIVERY.urllib.error.URLError(DELIVERY.ssl.SSLCertVerificationError())
+        with self.assertRaisesRegex(ValueError, 'OCI_DELIVERY_CERTIFICATE_INVALID'):
+            DELIVERY.request('/manifests/test', token='test')
+        open_url.assert_called_once()
+
     @patch.object(DELIVERY.SOURCE, 'pull_token', return_value='oidc')
     @patch.object(DELIVERY, 'request')
     def test_preflight_checks_exact_manifest(self, request, _token):
@@ -49,6 +71,14 @@ class DeliveryVerification(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'OCI_DELIVERY_BLOB_HEAD_FAILED'):
             DELIVERY.verify(version, DIGEST, MANIFEST)
 
+
+    @patch.object(DELIVERY, 'request')
+    def test_readback_separates_unavailable_from_mismatch(self, request):
+        for reply, code in (((404, {}, b''), 'OCI_DELIVERY_READBACK_UNAVAILABLE'), ((503, {}, b''), 'OCI_DELIVERY_READBACK_UNAVAILABLE'),
+                            ((401, {}, b''), 'OCI_DELIVERY_READBACK_FAILED'), ((200, HEADERS, b'other'), 'OCI_DELIVERY_READBACK_FAILED')):
+            request.return_value = reply
+            with self.subTest(reply=reply), self.assertRaisesRegex(ValueError, code):
+                DELIVERY.verify_manifest('admin-v0.3.128', DIGEST, MANIFEST, 'oidc')
 
     @patch.object(DELIVERY.time, 'sleep')
     @patch.object(DELIVERY.SOURCE.GHCR, 'Registry')
@@ -100,8 +130,8 @@ class DeliveryVerification(unittest.TestCase):
         DELIVERY.finalize()
         promote.assert_called_once_with(('payment-api', DIGEST, MANIFEST, None), 'oidc')
 
-    def test_batch_requires_all_current_attempt_receipts_before_promotion(self):
-        env = {'SOURCE_SHA': 's', 'GITHUB_SHA': 'w', 'GITHUB_RUN_ID': '1', 'GITHUB_RUN_ATTEMPT': '2',
+    def test_batch_requires_all_receipts_since_plan_before_promotion(self):
+        env = {'SOURCE_SHA': 's', 'GITHUB_SHA': 'w', 'GITHUB_RUN_ID': '1', 'GITHUB_RUN_ATTEMPT': '2', 'PLAN_ATTEMPT': '2',
                'EXPECTED_MATRIX': json.dumps({'include': [{'service': 'admin'}, {'service': 'file-api'}]})}
         item = {'service': 'admin', 'tag': 'admin-v0.3.128', 'digest': DIGEST, 'sourceSHA': 's',
                 'schema': 'cloudlinkpos.public-full-build/v1', 'runID': '1', 'attempt': '2', 'workflowSHA': 'w'}
@@ -112,8 +142,9 @@ class DeliveryVerification(unittest.TestCase):
                 DELIVERY.verify_batch(folder, env)
             file = dict(item, service='file-api', tag='file-api-v0.3.48')
             (folder / 'file-api.json').write_text(json.dumps(dict(file, attempt='1')))
-            with self.assertRaisesRegex(ValueError, 'OCI_DELIVERY_BATCH_INVALID'):
+            with self.assertRaisesRegex(ValueError, 'OCI_DELIVERY_BATCH_INCOMPLETE'):
                 DELIVERY.verify_batch(folder, env)
+            self.assertEqual(len(DELIVERY.verify_batch(folder, dict(env, PLAN_ATTEMPT='1'))), 2)
             (folder / 'file-api.json').write_text(json.dumps(file))
             self.assertEqual(set(DELIVERY.verify_batch(folder, env)), {
                 ('admin', 'admin-v0.3.128', DIGEST), ('file-api', 'file-api-v0.3.48', DIGEST),

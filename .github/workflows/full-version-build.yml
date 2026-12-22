@@ -39,6 +39,8 @@ jobs:
       has_services: ${{ steps.plan.outputs.has_services }}
       # 整批镜像平台固定 linux/amd64；构建、latest 推进与收据逐项核对，其他值视为新旧工作流交叉并停止。
       platforms: ${{ steps.plan.outputs.platforms }}
+      # 计划所属的尝试；只重跑失败任务时保持原值。
+      attempt: ${{ steps.plan.outputs.attempt }}
     steps:
       - name: 核验派发者为通知机器人
         # 发布与检查只接受私库 Webhook → Cloudflare Worker 的通知机器人派发（2026-11-12 用户决定），
@@ -169,11 +171,22 @@ jobs:
           SOURCE_TOKEN: ${{ steps.auth.outputs.token }}
         run: python3 automation/ci/full-build.py build
       - name: 仅保存本次已验证的版本和摘要收据
+        id: save-receipt
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: receipt-${{ matrix.service }}-attempt-${{ github.run_attempt }}
           path: receipts/*.json
           if-no-files-found: error
+          retention-days: 7
+      - name: 收据上传失败时重试一次
+        if: steps.save-receipt.outcome == 'failure'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: receipt-${{ matrix.service }}-attempt-${{ github.run_attempt }}
+          path: receipts/*.json
+          if-no-files-found: error
+          overwrite: true
           retention-days: 7
       - name: 检查后台私有失败日志
         if: failure() && matrix.service == 'admin'
@@ -218,30 +231,45 @@ jobs:
         with:
           path: automation
           persist-credentials: false
-      - name: 说明整批重跑要求
-        run: echo '版本收据只接受同一 attempt 的完整批次。失败后请选择 Re-run all jobs；只重跑失败任务不会形成完整计划，将安全拒绝发布。'
+      - name: 说明重跑方式
+        run: echo '个别服务失败时选择 Re-run failed jobs：已成功服务沿用同一次运行的收据，凑齐并逐个核对镜像摘要后才保存整批收据。'
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
         if: inputs.publish_receipts
         with:
-          name: source-build-plan-${{ github.run_attempt }}
+          name: source-build-plan-${{ needs.plan.outputs.attempt }}
           path: input
-      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+          run-id: ${{ github.run_id }}
+          github-token: ${{ github.token }}
+      # 取回本次运行各轮收据，按制品名分目录存放；固定版 download-artifact 按令牌列举时会漏最后一页，
+      # 多次尝试累计超过 100 份就可能缺收据，因此用完整分页的 gh。
+      - name: 取回本次运行的全部服务收据
         if: needs.build.result == 'success'
-        with:
-          pattern: receipt-*-attempt-${{ github.run_attempt }}
-          path: input
-          merge-multiple: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in 1 2 3; do
+            rm -rf input/receipts
+            if gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'receipt-*-attempt-*' --dir input/receipts >/dev/null 2>&1; then
+              exit 0
+            fi
+            echo "::warning::服务收据取回失败，第 ${attempt} 次尝试"
+            [ "$attempt" = 3 ] || sleep $((attempt * 15))
+          done
+          echo '::error::服务收据取回失败'
+          exit 1
       - name: 整批构建通过后并行更新 GHCR latest
         if: needs.build.result == 'success'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ inputs.source_sha }}
           EXPECTED_MATRIX: ${{ needs.plan.outputs.matrix }}
+          PLAN_ATTEMPT: ${{ needs.plan.outputs.attempt }}
           EXPECTED_PLATFORMS: ${{ needs.plan.outputs.platforms }}
         run: python3 automation/ci/ghcr-delivery.py --finalize
       - name: 保存公开构建收据供发布服务读取
         if: inputs.publish_receipts
         env:
           RECEIPT_TOKEN: ${{ github.token }}
+          PLAN_ATTEMPT: ${{ needs.plan.outputs.attempt }}
           EXPECTED_PLATFORMS: ${{ needs.plan.outputs.platforms }}
         run: python3 automation/ci/publish-receipts.py
