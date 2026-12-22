@@ -190,6 +190,36 @@ class Push(unittest.TestCase):
             self.assertEqual(BUILD.push_image(None, 'svc-v1.0.1', Path('/tmp'), {}), digest)
         self.assertEqual(commands[1], ['docker', 'push', 'ghcr.io/sdbcbt/cloudlinkpos:svc-v1.0.1'])
 
+    def push_with_failures(self, failures):
+        digest = 'sha256:' + 'b' * 64
+        pushes, waits = [], []
+
+        def fake(args, **kwargs):
+            if args[1] == 'push':
+                pushes.append(args)
+                if len(pushes) <= failures:
+                    raise RuntimeError('阶段失败')
+            if args[1:3] == ['image', 'inspect']:
+                return json.dumps([BUILD.ORIGIN_IMAGE + '@' + digest]).encode()
+            return b''
+        with patch.object(BUILD, 'run', fake), patch.object(BUILD, 'SLEEP', waits.append):
+            try:
+                result = BUILD.push_image(None, 'svc-v1.0.1', Path('/tmp'), {})
+            except RuntimeError:
+                result = None
+        return result == digest, pushes, waits
+
+    def test_push_retries_same_version_after_transient_failures(self):
+        ok, pushes, waits = self.push_with_failures(2)
+        self.assertTrue(ok)
+        self.assertEqual(pushes, [['docker', 'push', 'ghcr.io/sdbcbt/cloudlinkpos:svc-v1.0.1']] * 3)
+        self.assertEqual(waits, [30, 60])
+
+    def test_push_stops_after_limit(self):
+        ok, pushes, _ = self.push_with_failures(9)
+        self.assertFalse(ok)
+        self.assertEqual(len(pushes), BUILD.PUSH_ATTEMPTS)
+
     def test_fleet_floor_prevents_empty_ghcr_reset(self):
         self.assertEqual(BUILD.next_version('svc', [], ['svc-v2.3.99']), 'svc-v2.3.100')
         self.assertEqual(BUILD.next_version('svc', ['svc-v2.4.1'], ['svc-v2.3.99']), 'svc-v2.4.2')
