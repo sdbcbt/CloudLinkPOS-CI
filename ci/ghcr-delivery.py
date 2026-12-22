@@ -18,6 +18,9 @@ DIGEST = re.compile(r'sha256:[0-9a-f]{64}')
 spec = importlib.util.spec_from_file_location('registry_source', Path(__file__).with_name('ghcr-delivery-auth.py'))
 SOURCE = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(SOURCE)
+spec = importlib.util.spec_from_file_location('receipt_attempts', Path(__file__).with_name('receipt-attempts.py'))
+ATTEMPTS = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ATTEMPTS)
 
 
 def request(path, *, method='GET', token=None):
@@ -97,14 +100,11 @@ def verify_batch(folder, env):
     names = {item['service'] for item in json.loads(env['EXPECTED_MATRIX'])['include']}
     expected_platforms(env)
     receipts = {}
-    for path in folder.glob('*.json'):
-        if path.name == 'source-build-plan.json':
-            continue
-        item = json.loads(path.read_text())
-        name, tag, digest = item['service'], item['tag'], item['digest']
-        if (name not in names or name in receipts or item['schema'] != 'cloudlinkpos.public-full-build/v1'
+    for name, item in ATTEMPTS.select(folder, env).items():
+        tag, digest = item['tag'], item['digest']
+        if (name not in names or item['schema'] != 'cloudlinkpos.public-full-build/v1'
                 or item['sourceSHA'] != env['SOURCE_SHA'] or item['workflowSHA'] != env['GITHUB_SHA']
-                or item['runID'] != env['GITHUB_RUN_ID'] or item['attempt'] != env['GITHUB_RUN_ATTEMPT']
+                or item['runID'] != env['GITHUB_RUN_ID']
                 or not re.fullmatch(re.escape(name) + r'-v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}', tag)
                 or not DIGEST.fullmatch(digest) or 'platforms' in item):
             raise ValueError('OCI_DELIVERY_BATCH_INVALID')

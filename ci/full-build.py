@@ -33,6 +33,7 @@ PLATFORMS = ('linux/amd64',)
 # 推送前的网络步骤（读源码、读私库标签、拉基础镜像、编译）遇到偶发网络故障时重试。
 RETRY_ATTEMPTS = 2  # 总共最多 2 次：失败后只再试 1 次
 RETRY_WAIT_SECONDS = 30
+VERIFY_ATTEMPTS = 3  # 推送后的只读回读核验总共最多 3 次
 PUSH_ATTEMPTS = 3  # 整批几十个服务有一个推送失败就全部作废，推送总共最多 3 次
 # GHCR 原始镜像发布到私有包，经 Cloudflare 回源核验后生成正式收据。
 SLEEP = time.sleep
@@ -391,10 +392,10 @@ def build(service):
             STAGE = '发布并回读固定版本'
             print(STAGE, flush=True)
             digest = push_image(client, version, folder, env)
-            raw = client.verify_image(version, digest)
-            origin_evidence = client.prove_private(digest)
+            # 以下均为只读核验：刚推送的版本可能短暂不可见，网络也可能超时，重试不会改变已发布内容。
+            raw, origin_evidence = retry(STAGE, lambda: (client.verify_image(version, digest), client.prove_private(digest)), attempts=VERIFY_ATTEMPTS)
             STAGE = '通过生产域名回读原始镜像'
-            evidence = delivery.verify(version, digest, raw)
+            evidence = retry(STAGE, lambda: delivery.verify(version, digest, raw), attempts=VERIFY_ATTEMPTS)
         finally:
             run(['docker', 'logout', REGISTRY], env=env)
         receipt = {'schema': 'cloudlinkpos.public-full-build/v1', 'sourceRepository': 'sdbcbt/CloudLinkPOS', 'sourceSHA': os.environ['SOURCE_SHA'], 'buildRepository': os.environ['GITHUB_REPOSITORY'], 'workflowSHA': os.environ['GITHUB_SHA'], 'runID': os.environ['GITHUB_RUN_ID'], 'attempt': os.environ['GITHUB_RUN_ATTEMPT'], 'service': service, 'repository': IMAGE, 'tag': version, 'digest': digest, 'privateEvidence': evidence, 'origin': {'repository': ORIGIN_IMAGE, 'digest': digest, 'privateEvidence': origin_evidence}, 'tagPolicy': 'version-and-latest-v1', 'metadataSHA256': hashlib.sha256((output / 'release.json').read_bytes()).hexdigest()}
@@ -434,6 +435,8 @@ def main():
         with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
             out.write('matrix=' + json.dumps({'include': [{'service': name} for name in names]}) + '\n')
             out.write('has_services=' + str(bool(names)).lower() + '\n')
+            # 只重跑失败任务时本任务不再执行，后续任务据此读取原计划并拒绝更早的收据。
+            out.write('attempt=' + os.environ['GITHUB_RUN_ATTEMPT'] + '\n')
             out.write('platforms=' + ','.join(platforms) + '\n')
         if os.environ.get('PUBLISH_RECEIPTS') == 'true':
             policy = release_policy((ROOT / MANIFEST).read_text(), deploy_manifest())

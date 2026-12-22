@@ -100,8 +100,8 @@ class DeliveryVerification(unittest.TestCase):
         DELIVERY.finalize()
         promote.assert_called_once_with(('payment-api', DIGEST, MANIFEST, None), 'oidc')
 
-    def test_batch_requires_all_current_attempt_receipts_before_promotion(self):
-        env = {'SOURCE_SHA': 's', 'GITHUB_SHA': 'w', 'GITHUB_RUN_ID': '1', 'GITHUB_RUN_ATTEMPT': '2',
+    def test_batch_requires_all_receipts_since_plan_before_promotion(self):
+        env = {'SOURCE_SHA': 's', 'GITHUB_SHA': 'w', 'GITHUB_RUN_ID': '1', 'GITHUB_RUN_ATTEMPT': '2', 'PLAN_ATTEMPT': '2',
                'EXPECTED_MATRIX': json.dumps({'include': [{'service': 'admin'}, {'service': 'file-api'}]})}
         item = {'service': 'admin', 'tag': 'admin-v0.3.128', 'digest': DIGEST, 'sourceSHA': 's',
                 'schema': 'cloudlinkpos.public-full-build/v1', 'runID': '1', 'attempt': '2', 'workflowSHA': 'w'}
@@ -112,8 +112,9 @@ class DeliveryVerification(unittest.TestCase):
                 DELIVERY.verify_batch(folder, env)
             file = dict(item, service='file-api', tag='file-api-v0.3.48')
             (folder / 'file-api.json').write_text(json.dumps(dict(file, attempt='1')))
-            with self.assertRaisesRegex(ValueError, 'OCI_DELIVERY_BATCH_INVALID'):
+            with self.assertRaisesRegex(ValueError, 'OCI_DELIVERY_BATCH_INCOMPLETE'):
                 DELIVERY.verify_batch(folder, env)
+            self.assertEqual(len(DELIVERY.verify_batch(folder, dict(env, PLAN_ATTEMPT='1'))), 2)
             (folder / 'file-api.json').write_text(json.dumps(file))
             self.assertEqual(set(DELIVERY.verify_batch(folder, env)), {
                 ('admin', 'admin-v0.3.128', DIGEST), ('file-api', 'file-api-v0.3.48', DIGEST),
