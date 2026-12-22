@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import ssl
 import sys
 import shutil
 import tempfile
@@ -55,9 +56,13 @@ def retry(stage, action, retryable=(Exception,), attempts=None):
 
 def transient(error):
     """区分瞬时故障与确定性结论：匿名可读、摘要不符、清单无效等已确认的错误必须立即停止，不得靠重试掩盖。"""
+    if isinstance(getattr(error, 'reason', error), ssl.SSLCertVerificationError):
+        return False
+    if isinstance(error, urllib.error.HTTPError):
+        return error.code in (408, 429) or 500 <= error.code < 600
     if isinstance(error, (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException)):
         return True
-    return isinstance(error, ValueError) and re.fullmatch('(?:GHCR|OCI)_[A-Z_]+_UNAVAILABLE|OCI_DELIVERY_NETWORK_FAILED|OIDC_HTTP_(?:429|5[0-9]{2})', str(error)) is not None
+    return isinstance(error, ValueError) and re.fullmatch('(?:GHCR|OCI)_[A-Z_]+_UNAVAILABLE|OCI_DELIVERY_NETWORK_FAILED|OIDC_HTTP_(?:408|429|5[0-9]{2})', str(error)) is not None
 
 
 def verify_published(stage, action):

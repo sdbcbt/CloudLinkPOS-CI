@@ -18,6 +18,28 @@ HEADERS = {'Docker-Content-Digest': DIGEST}
 
 
 class DeliveryVerification(unittest.TestCase):
+    @patch.object(DELIVERY.urllib.request, 'build_opener')
+    def test_anonymous_success_does_not_wait_for_body(self, opener):
+        open_url = opener.return_value.open
+        response = open_url.return_value.__enter__.return_value
+        response.status = 200
+        response.headers = {'Docker-Content-Length': '123', 'Docker-Content-Digest': BLOB}
+        response.read.side_effect = TimeoutError()
+        open_url.side_effect = [open_url.return_value, open_url.return_value,
+                                DELIVERY.urllib.error.HTTPError('test', 401, '', {}, None)]
+        with patch.object(DELIVERY, 'verify_manifest'), patch.object(DELIVERY.SOURCE, 'pull_token', return_value='oidc'), patch.object(DELIVERY.time, 'sleep'), self.assertRaisesRegex(ValueError, 'OCI_ANONYMOUS_ACCESS_UNVERIFIED'):
+            DELIVERY.verify('admin-v0.3.128', DIGEST, MANIFEST)
+        self.assertEqual(open_url.call_count, 2)
+        response.read.assert_not_called()
+
+    @patch.object(DELIVERY.urllib.request, 'build_opener')
+    def test_certificate_failure_is_final(self, opener):
+        open_url = opener.return_value.open
+        open_url.side_effect = DELIVERY.urllib.error.URLError(DELIVERY.ssl.SSLCertVerificationError())
+        with self.assertRaisesRegex(ValueError, 'OCI_DELIVERY_CERTIFICATE_INVALID'):
+            DELIVERY.request('/manifests/test', token='test')
+        open_url.assert_called_once()
+
     @patch.object(DELIVERY.SOURCE, 'pull_token', return_value='oidc')
     @patch.object(DELIVERY, 'request')
     def test_preflight_checks_exact_manifest(self, request, _token):

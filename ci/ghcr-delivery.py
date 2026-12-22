@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import ssl
 import sys
 import time
 import urllib.error
@@ -35,14 +36,16 @@ def request(path, *, method='GET', token=None):
         req = urllib.request.Request(ORIGIN + BASE + path, headers=headers, method=method)
         try:
             with opener.open(req, timeout=35) as response:
-                raw = response.read(65537) if method == 'GET' else b''
+                raw = response.read(65537) if token and method == 'GET' else b''
                 if len(raw) > 65536:
                     raise ValueError('OCI_DELIVERY_BODY_TOO_LARGE')
                 return response.status, response.headers, raw
         except urllib.error.HTTPError as error:
-            if error.code not in (429, 502, 503, 504) or attempt == 2:
+            if error.code not in (408, 429, 502, 503, 504) or attempt == 2:
                 return error.code, error.headers, b''
-        except (urllib.error.URLError, TimeoutError, ConnectionError):
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+            if isinstance(getattr(error, 'reason', error), ssl.SSLCertVerificationError):
+                raise ValueError('OCI_DELIVERY_CERTIFICATE_INVALID') from None
             if attempt == 2:
                 raise ValueError('OCI_DELIVERY_NETWORK_FAILED') from None
         time.sleep((1, 3)[attempt])

@@ -20,7 +20,7 @@ DIGEST = re.compile('sha256:[0-9a-f]{64}')
 
 def unavailable(status, missing=False):
     """只有限流和服务端错误算暂时不可用；missing=True 时刚推送版本的 404 也允许等待其可见。"""
-    return status == 429 or status >= 500 or (missing and status == 404)
+    return status in (408, 429) or status >= 500 or (missing and status == 404)
 
 
 def is_index(manifest):
@@ -45,11 +45,11 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def request(url, headers=None, data=None, method='GET'):
+def request(url, headers=None, data=None, method='GET', *, status_only=False):
     headers = {'User-Agent': 'cloudlinkpos-registry/1.0', **(headers or {})}
     try:
         with urllib.request.build_opener(NoRedirect()).open(urllib.request.Request(url, headers=headers, data=data, method=method), timeout=60) as response:
-            return response.status, dict(response.headers), response.read(2 * 1024 * 1024)
+            return response.status, dict(response.headers), b'' if status_only else response.read(2 * 1024 * 1024)
     except urllib.error.HTTPError as error:
         return error.code, dict(error.headers), b''
 
@@ -133,7 +133,7 @@ class Registry:
         headers = {'Accept': ACCEPT}
         if anonymous:
             headers['Authorization'] = 'Bearer ' + anonymous
-        status, _, _ = request('https://ghcr.io/v2/' + self.repository + '/manifests/' + digest, headers)
+        status, _, _ = request('https://ghcr.io/v2/' + self.repository + '/manifests/' + digest, headers, status_only=True)
         if unavailable(status):
             raise ValueError('GHCR_ANONYMOUS_STATE_UNAVAILABLE')
         if status not in (401, 403):

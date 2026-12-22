@@ -10,7 +10,7 @@ class WorkflowReceipts(unittest.TestCase):
         self.assertEqual(content.count('name: source-build-plan-${{ needs.plan.outputs.attempt }}'), 1)
         self.assertEqual(content.count('PLAN_ATTEMPT: ${{ needs.plan.outputs.attempt }}'), 2)
         self.assertIn('name: receipt-${{ matrix.service }}-attempt-${{ github.run_attempt }}', content)
-        self.assertIn("gh run download \"$GITHUB_RUN_ID\" --repo \"$GITHUB_REPOSITORY\" --pattern 'receipt-*-attempt-*' --dir input/receipts", content)
+        self.assertIn("gh run download \"$GITHUB_RUN_ID\" --repo \"$GITHUB_REPOSITORY\" --pattern 'receipt-*-attempt-*' --dir input/receipts >/dev/null 2>&1; then", content)
         self.assertEqual(content.count('uses: actions/download-artifact@'), 1)
         self.assertNotIn('merge-multiple', content)
         self.assertNotIn('  distribute:', content)

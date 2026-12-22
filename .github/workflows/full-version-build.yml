@@ -249,9 +249,10 @@ jobs:
         run: |
           for attempt in 1 2 3; do
             rm -rf input/receipts
-            if gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'receipt-*-attempt-*' --dir input/receipts; then
+            if gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'receipt-*-attempt-*' --dir input/receipts >/dev/null 2>&1; then
               exit 0
             fi
+            echo "::warning::服务收据取回失败，第 ${attempt} 次尝试"
             [ "$attempt" = 3 ] || sleep $((attempt * 15))
           done
           echo '::error::服务收据取回失败'
