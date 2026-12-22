@@ -50,6 +50,14 @@ class DeliveryVerification(unittest.TestCase):
             DELIVERY.verify(version, DIGEST, MANIFEST)
 
 
+    @patch.object(DELIVERY, 'request')
+    def test_readback_separates_unavailable_from_mismatch(self, request):
+        for reply, code in (((404, {}, b''), 'OCI_DELIVERY_READBACK_UNAVAILABLE'), ((503, {}, b''), 'OCI_DELIVERY_READBACK_UNAVAILABLE'),
+                            ((401, {}, b''), 'OCI_DELIVERY_READBACK_FAILED'), ((200, HEADERS, b'other'), 'OCI_DELIVERY_READBACK_FAILED')):
+            request.return_value = reply
+            with self.subTest(reply=reply), self.assertRaisesRegex(ValueError, code):
+                DELIVERY.verify_manifest('admin-v0.3.128', DIGEST, MANIFEST, 'oidc')
+
     @patch.object(DELIVERY.time, 'sleep')
     @patch.object(DELIVERY.SOURCE.GHCR, 'Registry')
     @patch.object(DELIVERY, 'verify_manifest')

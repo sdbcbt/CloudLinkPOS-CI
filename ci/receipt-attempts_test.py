@@ -16,7 +16,7 @@ class SelectReceipts(unittest.TestCase):
             root = Path(directory)
             (root / 'source-build-plan.json').write_text('{}')
             for index, (service, attempt, run_id) in enumerate(entries):
-                target = root / f'receipt-{service}-attempt-{attempt}-{index}'
+                target = root / f'{index}-receipt-{service}-attempt-{attempt}'
                 target.mkdir()
                 (target / (service + '.json')).write_text(json.dumps({'service': service, 'attempt': attempt, 'runID': run_id}))
             env = {'GITHUB_RUN_ID': run, 'GITHUB_RUN_ATTEMPT': current, 'PLAN_ATTEMPT': planned}
@@ -36,6 +36,7 @@ class SelectReceipts(unittest.TestCase):
             ([('user-api', '1', '8')], {}),
             ([('user-api', '4', '9')], {}),
             ([('user-api', '1', '9'), ('user-api', '1', '9')], {}),
+            ([('user-api', '3', '9'), ('user-api', '1', '9'), ('user-api', '1', '9')], {}),
             ([('user-api', '01', '9')], {}),
             ([], {'planned': ''}),
             ([], {'planned': '4'}),

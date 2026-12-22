@@ -2,6 +2,7 @@
 import base64
 import importlib.util
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,7 @@ import sys
 import shutil
 import tempfile
 import time
+import urllib.error
 import urllib.parse
 
 ROOT = Path('source').resolve()
@@ -48,6 +50,25 @@ def retry(stage, action, retryable=(Exception,), attempts=None):
             if attempt == attempts:
                 raise
             print('::warning::' + stage + '失败，第 ' + str(attempt) + ' 次重试', flush=True)
+            SLEEP(RETRY_WAIT_SECONDS * attempt)
+
+
+def transient(error):
+    """区分瞬时故障与确定性结论：匿名可读、摘要不符、清单无效等已确认的错误必须立即停止，不得靠重试掩盖。"""
+    if isinstance(error, (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException)):
+        return True
+    return isinstance(error, ValueError) and re.fullmatch('(?:GHCR|OCI)_[A-Z_]+_UNAVAILABLE|OCI_DELIVERY_NETWORK_FAILED|OIDC_HTTP_(?:429|5[0-9]{2})', str(error)) is not None
+
+
+def verify_published(stage, action):
+    """对已推送版本做只读核验，仅瞬时故障重试；不重新推送，也不占用新的版本号。"""
+    for attempt in range(1, VERIFY_ATTEMPTS + 1):
+        try:
+            return action()
+        except Exception as error:
+            if attempt == VERIFY_ATTEMPTS or not transient(error):
+                raise
+            print('::warning::' + stage + '暂时不可用，第 ' + str(attempt) + ' 次重试', flush=True)
             SLEEP(RETRY_WAIT_SECONDS * attempt)
 
 
@@ -392,10 +413,9 @@ def build(service):
             STAGE = '发布并回读固定版本'
             print(STAGE, flush=True)
             digest = push_image(client, version, folder, env)
-            # 以下均为只读核验：刚推送的版本可能短暂不可见，网络也可能超时，重试不会改变已发布内容。
-            raw, origin_evidence = retry(STAGE, lambda: (client.verify_image(version, digest), client.prove_private(digest)), attempts=VERIFY_ATTEMPTS)
+            raw, origin_evidence = verify_published(STAGE, lambda: (client.verify_image(version, digest), client.prove_private(digest)))
             STAGE = '通过生产域名回读原始镜像'
-            evidence = retry(STAGE, lambda: delivery.verify(version, digest, raw), attempts=VERIFY_ATTEMPTS)
+            evidence = verify_published(STAGE, lambda: delivery.verify(version, digest, raw))
         finally:
             run(['docker', 'logout', REGISTRY], env=env)
         receipt = {'schema': 'cloudlinkpos.public-full-build/v1', 'sourceRepository': 'sdbcbt/CloudLinkPOS', 'sourceSHA': os.environ['SOURCE_SHA'], 'buildRepository': os.environ['GITHUB_REPOSITORY'], 'workflowSHA': os.environ['GITHUB_SHA'], 'runID': os.environ['GITHUB_RUN_ID'], 'attempt': os.environ['GITHUB_RUN_ATTEMPT'], 'service': service, 'repository': IMAGE, 'tag': version, 'digest': digest, 'privateEvidence': evidence, 'origin': {'repository': ORIGIN_IMAGE, 'digest': digest, 'privateEvidence': origin_evidence}, 'tagPolicy': 'version-and-latest-v1', 'metadataSHA256': hashlib.sha256((output / 'release.json').read_bytes()).hexdigest()}

@@ -240,14 +240,22 @@ jobs:
           path: input
           run-id: ${{ github.run_id }}
           github-token: ${{ github.token }}
-      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+      # 取回本次运行各轮收据，按制品名分目录存放；固定版 download-artifact 按令牌列举时会漏最后一页，
+      # 多次尝试累计超过 100 份就可能缺收据，因此用完整分页的 gh。
+      - name: 取回本次运行的全部服务收据
         if: needs.build.result == 'success'
-        with:
-          # 取回本次运行各轮收据，按制品名分目录存放，避免同一服务的不同尝试互相覆盖。
-          pattern: receipt-*-attempt-*
-          path: input
-          run-id: ${{ github.run_id }}
-          github-token: ${{ github.token }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in 1 2 3; do
+            rm -rf input/receipts
+            if gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'receipt-*-attempt-*' --dir input/receipts; then
+              exit 0
+            fi
+            [ "$attempt" = 3 ] || sleep $((attempt * 15))
+          done
+          echo '::error::服务收据取回失败'
+          exit 1
       - name: 整批构建通过后并行更新 GHCR latest
         if: needs.build.result == 'success'
         env:

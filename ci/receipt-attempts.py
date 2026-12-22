@@ -19,19 +19,20 @@ def select(folder, env):
     planned = attempt_number(env['PLAN_ATTEMPT'])
     if planned > current:
         raise ValueError('RECEIPT_ATTEMPT_INVALID')
-    selected = {}
+    selected, seen = {}, set()
     for path in sorted(folder.rglob('*.json')):
         if path.name == 'source-build-plan.json':
             continue
         item = json.loads(path.read_text())
         attempt = attempt_number(item['attempt'])
+        if (item['service'], attempt) in seen:
+            raise ValueError('RECEIPT_DUPLICATED')
+        seen.add((item['service'], attempt))
         if item['runID'] != env['GITHUB_RUN_ID'] or attempt > current:
             raise ValueError('RECEIPT_RUN_MISMATCH')
         if attempt < planned:
             continue
         previous = selected.get(item['service'])
-        if previous and previous[0] == attempt:
-            raise ValueError('RECEIPT_DUPLICATED')
         if not previous or previous[0] < attempt:
             selected[item['service']] = (attempt, item)
     return {name: item for name, (_, item) in selected.items()}

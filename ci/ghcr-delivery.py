@@ -59,6 +59,8 @@ def preflight():
 def verify_manifest(reference, digest, raw, token):
     path = '/manifests/' + reference
     status, headers, received = request(path, token=token)
+    if SOURCE.GHCR.unavailable(status, missing=True):
+        raise ValueError('OCI_DELIVERY_READBACK_UNAVAILABLE')
     if status != 200 or headers.get('Docker-Content-Digest') != digest or received != raw:
         raise ValueError('OCI_DELIVERY_READBACK_FAILED')
 
@@ -81,10 +83,14 @@ def verify(version, digest, raw):
         if not DIGEST.fullmatch(layer_digest) or type(item['size']) is not int or item['size'] < 0:
             raise ValueError('OCI_BLOB_DESCRIPTOR_INVALID')
         status, headers, _ = request('/blobs/' + layer_digest, method='HEAD', token=token)
+        if SOURCE.GHCR.unavailable(status, missing=True):
+            raise ValueError('OCI_DELIVERY_BLOB_UNAVAILABLE')
         if (status != 200 or headers.get('Docker-Content-Digest') != layer_digest
                 or headers.get('Docker-Content-Length', headers.get('Content-Length')) != str(item['size'])):
             raise ValueError('OCI_DELIVERY_BLOB_HEAD_FAILED')
     status, _, _ = request(path)
+    if SOURCE.GHCR.unavailable(status):
+        raise ValueError('OCI_ANONYMOUS_STATE_UNAVAILABLE')
     if status != 401:
         raise ValueError('OCI_ANONYMOUS_ACCESS_UNVERIFIED')
     return {'authenticated_read': True, 'anonymous_pull_denied': True, 'image_digest': digest}
