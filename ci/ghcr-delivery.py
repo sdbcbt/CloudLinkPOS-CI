@@ -6,12 +6,14 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import ssl
 import sys
 import time
 import urllib.error
 import urllib.request
 
+registry_host = runpy.run_path(str(Path(__file__).with_name('ghcr-delivery-config.py')))['registry_host']
 REPOSITORY = 'sdbcbt/cloudlinkpos'
 BASE = '/v2/' + REPOSITORY
 DIGEST = re.compile(r'sha256:[0-9a-f]{64}')
@@ -24,11 +26,7 @@ spec.loader.exec_module(ATTEMPTS)
 
 
 def request(path, *, method='GET', token=None):
-    host = os.environ.get('REGISTRY_HOST')
-    if not host:
-        raise ValueError('OCI_DELIVERY_REGISTRY_HOST_MISSING')
-    if host not in ('registry.sdnwkj.com', 'registry.cloudlinkpos.com'):
-        raise ValueError('OCI_DELIVERY_REGISTRY_HOST_INVALID')
+    host = registry_host()
     headers = {
         'User-Agent': 'cloudlinkpos-registry/1.0',
         'Accept': SOURCE.GHCR.ACCEPT,

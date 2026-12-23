@@ -1,5 +1,6 @@
 """覆盖只读代理的摘要、私有性和镜像层验证。"""
 import os
+import runpy
 import hashlib
 import importlib.util
 import json
@@ -20,16 +21,24 @@ HEADERS = {'Docker-Content-Digest': DIGEST}
 
 class DeliveryVerification(unittest.TestCase):
     def setUp(self):
-        env = patch.dict(os.environ, REGISTRY_HOST='registry.sdnwkj.com')
+        env = patch.dict(os.environ, REGISTRY_HOST='registry.example.test', REGISTRY_ALLOWED_HOSTS='registry.example.test')
         env.start()
         self.addCleanup(env.stop)
+
+    def test_switch_host_for_build_and_receipts(self):
+        host = 'mirror.example.test'
+        with patch.dict(os.environ, REGISTRY_HOST=host, REGISTRY_ALLOWED_HOSTS='registry.example.test,' + host):
+            self.assertEqual(DELIVERY.registry_host(), host)
+            for script in ('full-build.py', 'publish-receipts.py'):
+                module = runpy.run_path(str(Path(__file__).with_name(script)))
+                self.assertEqual(module['IMAGE'], host + '/sdbcbt/cloudlinkpos')
 
     @patch.object(DELIVERY.urllib.request, 'build_opener')
     def test_reject_missing_or_untrusted_registry_before_network(self, opener):
         del os.environ['REGISTRY_HOST']
         with self.assertRaisesRegex(ValueError, 'REGISTRY_HOST_MISSING'):
             DELIVERY.request('/manifests/test', token='test')
-        for host in ('registry.sdnwkj.com.evil.test', 'registry.sdnwkj.com@evil.test', 'https://registry.sdnwkj.com'):
+        for host in ('evil.test', 'registry.example.test.evil.test', 'registry.example.test@evil.test', 'https://registry.example.test'):
             os.environ['REGISTRY_HOST'] = host
             with self.assertRaisesRegex(ValueError, 'REGISTRY_HOST_INVALID'):
                 DELIVERY.request('/manifests/test', token='test')
@@ -57,7 +66,7 @@ class DeliveryVerification(unittest.TestCase):
             DELIVERY.request('/manifests/test', token='test')
         open_url.assert_called_once()
         self.assertEqual(open_url.call_args.args[0].full_url,
-                         'https://registry.sdnwkj.com/v2/sdbcbt/cloudlinkpos/manifests/test')
+                         'https://registry.example.test/v2/sdbcbt/cloudlinkpos/manifests/test')
 
     @patch.object(DELIVERY.SOURCE, 'pull_token', return_value='oidc')
     @patch.object(DELIVERY, 'request')

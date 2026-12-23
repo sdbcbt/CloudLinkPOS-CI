@@ -28,6 +28,7 @@ on:
 permissions: {}
 env:
   REGISTRY_HOST: ${{ vars.REGISTRY_HOST }}
+  REGISTRY_ALLOWED_HOSTS: ${{ vars.REGISTRY_ALLOWED_HOSTS }}
 jobs:
   plan:
     permissions:

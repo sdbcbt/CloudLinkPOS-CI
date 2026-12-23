@@ -16,7 +16,10 @@ import urllib.request
 spec = importlib.util.spec_from_file_location('registry_pilot', Path(__file__).with_name('registry-pilot.py'))
 PILOT = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(PILOT)
-ORIGIN = 'https://registry-pilot.cloudlinkpos.com'
+PILOT_HOST = json.loads(Path(__file__).with_name('ghcr-delivery-hosts.json').read_text(encoding='utf-8'))['pilot']
+if not re.fullmatch(r'(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}', PILOT_HOST):
+    raise ValueError('PILOT_HOST_INVALID')
+ORIGIN = 'https://' + PILOT_HOST
 STAGE = 'RECEIPT'
 
 
