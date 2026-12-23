@@ -26,6 +26,8 @@ on:
         default: false
         type: boolean
 permissions: {}
+env:
+  REGISTRY_HOST: ${{ vars.REGISTRY_HOST }}
 jobs:
   plan:
     permissions:
