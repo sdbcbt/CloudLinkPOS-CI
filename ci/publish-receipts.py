@@ -5,12 +5,14 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import urllib.error
 import urllib.request
 
 REPO = 'sdbcbt/CloudLinkPOS-CI'
 BRANCH = 'source-build-receipts'
-IMAGE = 'registry.cloudlinkpos.com/sdbcbt/cloudlinkpos'
+registry_host = runpy.run_path(str(Path(__file__).with_name('ghcr-delivery-config.py')))['registry_host']
+IMAGE = registry_host(required=False) + '/sdbcbt/cloudlinkpos'
 spec = importlib.util.spec_from_file_location('receipt_attempts', Path(__file__).with_name('receipt-attempts.py'))
 ATTEMPTS = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ATTEMPTS)

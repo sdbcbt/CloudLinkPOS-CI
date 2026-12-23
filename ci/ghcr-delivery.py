@@ -6,13 +6,14 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import ssl
 import sys
 import time
 import urllib.error
 import urllib.request
 
-ORIGIN = 'https://registry.cloudlinkpos.com'
+registry_host = runpy.run_path(str(Path(__file__).with_name('ghcr-delivery-config.py')))['registry_host']
 REPOSITORY = 'sdbcbt/cloudlinkpos'
 BASE = '/v2/' + REPOSITORY
 DIGEST = re.compile(r'sha256:[0-9a-f]{64}')
@@ -25,6 +26,7 @@ spec.loader.exec_module(ATTEMPTS)
 
 
 def request(path, *, method='GET', token=None):
+    host = registry_host()
     headers = {
         'User-Agent': 'cloudlinkpos-registry/1.0',
         'Accept': SOURCE.GHCR.ACCEPT,
@@ -33,7 +35,7 @@ def request(path, *, method='GET', token=None):
         headers['Authorization'] = 'Bearer ' + token
     opener = urllib.request.build_opener(SOURCE.GHCR.NoRedirect())
     for attempt in range(3):
-        req = urllib.request.Request(ORIGIN + BASE + path, headers=headers, method=method)
+        req = urllib.request.Request('https://' + host + BASE + path, headers=headers, method=method)
         try:
             with opener.open(req, timeout=35) as response:
                 raw = response.read(65537) if token and method == 'GET' else b''

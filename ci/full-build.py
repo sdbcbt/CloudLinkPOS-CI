@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import ssl
 import sys
@@ -19,7 +20,8 @@ import urllib.parse
 ROOT = Path('source').resolve()
 REGISTRY = 'ghcr.io'
 ORIGIN_IMAGE = REGISTRY + '/sdbcbt/cloudlinkpos'
-IMAGE = 'registry.cloudlinkpos.com/sdbcbt/cloudlinkpos'
+registry_host = runpy.run_path(str(Path(__file__).with_name('ghcr-delivery-config.py')))['registry_host']
+IMAGE = registry_host(required=False) + '/sdbcbt/cloudlinkpos'
 STAGE = '初始化'
 MANIFEST = 'deploy/helm/cloudlinkpos/fleet/rancher-images.yaml'
 # Fleet 专用部署分支：受管镜像清单迁移后只在此分支更新；名称表明该分支不能删除。
