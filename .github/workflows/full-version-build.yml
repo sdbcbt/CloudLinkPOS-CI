@@ -42,6 +42,7 @@ jobs:
       has_services: ${{ steps.plan.outputs.has_services }}
       # 整批镜像平台固定 linux/amd64；构建、latest 推进与收据逐项核对，其他值视为新旧工作流交叉并停止。
       platforms: ${{ steps.plan.outputs.platforms }}
+      policy: ${{ steps.plan.outputs.policy }}
       # 计划所属的尝试；只重跑失败任务时保持原值。
       attempt: ${{ steps.plan.outputs.attempt }}
     steps:
@@ -73,7 +74,8 @@ jobs:
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}
           SOURCE_TOKEN: ${{ steps.auth.outputs.token }}
-        run: python3 automation/ci/full-build.py checkout
+          FLEET_RELEASE_TARGET: ${{ secrets.FLEET_RELEASE_TARGET }}
+        run: python3 automation/ci/full-build.py checkout-fleet
       - id: setup-go
         uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
         continue-on-error: true
@@ -172,6 +174,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           SOURCE_TOKEN: ${{ steps.auth.outputs.token }}
+          FLEET_RELEASE_TARGET: ${{ secrets.FLEET_RELEASE_TARGET }}
+          EXPECTED_POLICY: ${{ needs.plan.outputs.policy }}
         run: python3 automation/ci/full-build.py build
       - name: 仅保存本次已验证的版本和摘要收据
         id: save-receipt

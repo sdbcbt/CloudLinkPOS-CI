@@ -2,8 +2,28 @@
 from pathlib import Path
 import unittest
 
+import yaml
+
 
 class WorkflowReceipts(unittest.TestCase):
+    def test_only_fleet_reads_receive_the_deployment_target(self):
+        workflow = yaml.safe_load((Path(__file__).parents[1] / '.github/workflows/full-version-build.yml').read_text())
+        jobs = workflow['jobs']
+        self.assertNotIn('FLEET_RELEASE_TARGET', workflow.get('env', {}))
+        self.assertEqual(jobs['plan']['outputs']['policy'], '${{ steps.plan.outputs.policy }}')
+        commands = []
+        for name, job in jobs.items():
+            self.assertNotIn('FLEET_RELEASE_TARGET', job.get('env', {}))
+            for step in job['steps']:
+                env = step.get('env', {})
+                if 'FLEET_RELEASE_TARGET' in env:
+                    self.assertEqual(env['FLEET_RELEASE_TARGET'], '${{ secrets.FLEET_RELEASE_TARGET }}')
+                    commands.append((name, step['run']))
+                    if name == 'build':
+                        self.assertEqual(env['EXPECTED_POLICY'], '${{ needs.plan.outputs.policy }}')
+        self.assertEqual(commands, [('plan', 'python3 automation/ci/full-build.py checkout-fleet'),
+                                    ('build', 'python3 automation/ci/full-build.py build')])
+
     def test_plan_attempt_is_pinned_and_receipts_of_all_attempts_are_downloaded_separately(self):
         content = (Path(__file__).parents[1] / '.github/workflows/full-version-build.yml').read_text()
         self.assertEqual(content.count('name: source-build-plan-${{ github.run_attempt }}'), 1)

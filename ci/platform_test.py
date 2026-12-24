@@ -65,18 +65,22 @@ class SingleArchitecturePlan(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             catalog = SimpleNamespace(SERVICES={'user-api': 'api/user'}, CI_IMAGE_PLATFORMS=BOTH, parse_platforms=str)
             output = Path(directory) / 'out'
-            (Path(directory) / 'manifest.yaml').write_text(json.dumps({'releasePolicy': {'grayRequired': False, 'generation': 2}}))
+            snapshot = Path(directory) / 'manifest.yaml'
+            snapshot.write_text(json.dumps({'releasePolicy': {'grayRequired': True, 'generation': 12, 'extra': 'internal'}}))
             env = {'GITHUB_OUTPUT': str(output), 'GITHUB_RUN_ATTEMPT': '1', 'SOURCE_SERVICES': 'user-api', 'SOURCE_SHA': 'b' * 40, 'PUBLISH_RECEIPTS': 'true'}
             cwd = os.getcwd()
             os.chdir(directory)
             try:
-                with patch.dict(os.environ, env), patch.object(BUILD, 'module', return_value=catalog), patch.object(BUILD.sys, 'argv', ['full-build.py', 'plan']), patch.object(BUILD, 'ROOT', Path(directory)), patch.object(BUILD, 'MANIFEST', 'manifest.yaml'), patch.object(BUILD, 'deploy_manifest', return_value=None):
+                with patch.dict(os.environ, env), patch.object(BUILD, 'module', return_value=catalog), patch.object(BUILD.sys, 'argv', ['full-build.py', 'plan']), patch.object(BUILD, 'ROOT', Path(directory)), patch.object(BUILD, 'DEPLOY_MANIFEST', snapshot):
                     BUILD.main()
                 plan = json.loads((Path(directory) / 'source-build-plan.json').read_text())
             finally:
                 os.chdir(cwd)
             self.assertIn('platforms=linux/amd64\n', output.read_text())
             self.assertNotIn('imagePlatforms', plan)
+            self.assertEqual(plan['publicationPolicy'], {'grayRequired': True, 'generation': 12})
+            outputs = dict(row.split('=', 1) for row in output.read_text().splitlines())
+            self.assertEqual(json.loads(outputs['policy']), plan['publicationPolicy'])
 
     def test_build_uses_single_platform_docker_build_without_multiarch_tooling(self):
         source = Path(BUILD.__file__).read_text()

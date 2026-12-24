@@ -23,11 +23,10 @@ ORIGIN_IMAGE = REGISTRY + '/sdbcbt/cloudlinkpos'
 registry_host = runpy.run_path(str(Path(__file__).with_name('ghcr-delivery-config.py')))['registry_host']
 IMAGE = registry_host(required=False) + '/sdbcbt/cloudlinkpos'
 STAGE = '初始化'
-MANIFEST = 'deploy/helm/cloudlinkpos/fleet/rancher-images.yaml'
-# Fleet 专用部署分支：受管镜像清单迁移后只在此分支更新；名称表明该分支不能删除。
-DEPLOY_BRANCH = 'fleet-deploy-do-not-delete'
-# checkout 把部署分支清单另存在源码目录之外，plan 读取；文件不存在表示部署分支尚未建立。
-DEPLOY_MANIFEST = ROOT.parent / 'fleet-deploy-manifest.yaml'
+# 已有公开收据的迁移下限。后续有效策略只从部署清单读取。
+MIGRATION_FLOOR = {'generation': 11, 'grayRequired': False}
+# 只缓存白名单内的策略字段，放在源码目录之外。
+DEPLOY_MANIFEST = ROOT.parent / 'fleet-policy.json'
 
 
 # 正式镜像只发布 linux/amd64（2026-12-14 用户决定取消双架构）。固定源码即便仍声明 CI_IMAGE_PLATFORMS
@@ -177,55 +176,58 @@ def checkout_once():
     if sha not in history:
         raise ValueError('提交不属于主线')
     run(['git', 'checkout', '--quiet', '--detach', sha], ROOT)
-    fetch_deploy_manifest(env)
 
 
-def fetch_deploy_manifest(env):
-    """读取 Fleet 部署分支上的受管清单。
+def unique_fields(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError('FLEET_DUPLICATE_FIELD')
+    return result
 
-    只有 ls-remote 成功且确认分支不存在时才沿用主线清单；网络、认证等读取失败直接停止，
-    不能把它们当作尚未迁移，否则迁移后会绑定冻结主线的旧策略代次。
-    部署分支在独立的临时仓库中浅拉取，不改变源码仓库的浅克隆边界与主线历史核验。
-    """
+
+def fleet_target(raw):
+    """只接受受控仓库设置，禁止工作流调用者传入任意 Git 引用或路径。"""
+    try:
+        target = json.loads(raw, object_pairs_hook=unique_fields)
+    except ValueError:
+        raise ValueError('FLEET_TARGET_INVALID') from None
+    if not isinstance(target, dict) or set(target) != {'branch', 'manifestPath'}:
+        raise ValueError('FLEET_TARGET_INVALID')
+    branch, path = target['branch'], target['manifestPath']
+    if not isinstance(branch, str) or not re.fullmatch('fleet-[a-z0-9][a-z0-9-]*-do-not-delete', branch):
+        raise ValueError('FLEET_TARGET_INVALID')
+    if not isinstance(path, str) or not re.fullmatch(r'deploy/helm/[a-z0-9][a-z0-9-]*/fleet/images\.yaml', path):
+        raise ValueError('FLEET_TARGET_INVALID')
+    return branch, path
+
+
+def fetch_deploy_manifest(target):
+    """按分支确定唯一提交，在独立临时仓库读取同一提交下的清单。"""
+    branch, path = target
+    credential = base64.b64encode(('x-access-token:' + os.environ['SOURCE_TOKEN']).encode()).decode()
+    env = dict(os.environ, GIT_CONFIG_COUNT='1', GIT_CONFIG_KEY_0='http.https://github.com/.extraheader', GIT_CONFIG_VALUE_0='AUTHORIZATION: basic ' + credential)
     remote = 'https://github.com/sdbcbt/CloudLinkPOS.git'
-    refs = run(['git', 'ls-remote', '--heads', remote, 'refs/heads/' + DEPLOY_BRANCH], ROOT, env).decode().split()
-    if not refs:
-        print('::warning::Fleet 部署分支尚未建立，发布策略使用主线清单')
-        return
-    if not re.fullmatch('[0-9a-f]{40}', refs[0]):
-        raise ValueError('部署分支引用无效')
+    ref = 'refs/heads/' + branch
+    refs = run(['git', 'ls-remote', '--heads', remote, ref], ROOT, env).decode().split()
+    if len(refs) != 2 or refs[1] != ref or not re.fullmatch('[0-9a-f]{40}', refs[0]):
+        raise ValueError('FLEET_DEPLOY_BRANCH_REQUIRED')
     with tempfile.TemporaryDirectory() as directory:
         run(['git', 'init', '--quiet', directory])
         run(['git', 'fetch', '--quiet', '--no-tags', '--depth=1', remote, refs[0]], directory, env)
-        DEPLOY_MANIFEST.write_bytes(run(['git', 'show', 'FETCH_HEAD:' + MANIFEST], directory))
+        return run(['git', 'show', 'FETCH_HEAD:' + path], directory).decode()
 
 
-def manifest_policy(content):
-    manifest = json.loads('\n'.join(row for row in content.splitlines() if not row.lstrip().startswith('#')))
-    policy = manifest.get('releasePolicy')
-    if not isinstance(policy, dict) or type(policy.get('grayRequired')) is not bool or type(policy.get('generation')) is not int or policy['generation'] < 1:
-        raise ValueError('自动发布策略未初始化')
-    return policy
+def checked_policy(policy, floor):
+    if not isinstance(policy, dict) or type(policy.get('grayRequired')) is not bool or type(policy.get('generation')) is not int or not 1 <= policy['generation'] < 2**63:
+        raise ValueError('FLEET_POLICY_INVALID')
+    if policy['generation'] < floor['generation'] or (policy['generation'] == floor['generation'] and policy['grayRequired'] != floor['grayRequired']):
+        raise ValueError('FLEET_POLICY_CONFLICT')
+    return {'generation': policy['generation'], 'grayRequired': policy['grayRequired']}
 
 
-def release_policy(main_content, deploy_content):
-    """选取代次更高的发布策略。
-
-    受管清单迁到部署分支前，主线是权威、部署分支由 grayconfig-api 滞后同步；迁移后部署分支是权威、主线清单冻结。
-    策略每次修改都会递增 generation，取较高代次即为当前权威策略，迁移前后都不需要额外开关。
-    """
-    policy = manifest_policy(main_content)
-    if deploy_content is not None:
-        deployed = manifest_policy(deploy_content)
-        if deployed['generation'] > policy['generation']:
-            policy = deployed
-    return policy
-
-
-def deploy_manifest():
-    if not DEPLOY_MANIFEST.exists():
-        return None
-    return DEPLOY_MANIFEST.read_text()
+def release_policy(content, floor=MIGRATION_FLOOR):
+    manifest = json.loads('\n'.join(row for row in content.splitlines() if not row.lstrip().startswith('#')), object_pairs_hook=unique_fields)
+    return checked_policy(manifest.get('releasePolicy') if isinstance(manifest, dict) else None, floor)
 
 
 def next_version(service, tags, floors=()):
@@ -305,16 +307,11 @@ def fleet_records(content):
     return records
 
 
-def fresh_fleet_records():
-    """在发布保护前重读 Fleet 分支，认证失败和缺失不得回退旧快照。"""
-    credential = base64.b64encode(('x-access-token:' + os.environ['SOURCE_TOKEN']).encode()).decode()
-    env = dict(os.environ, GIT_CONFIG_COUNT='1', GIT_CONFIG_KEY_0='http.https://github.com/.extraheader', GIT_CONFIG_VALUE_0='AUTHORIZATION: basic ' + credential)
-    if DEPLOY_MANIFEST.exists():
-        DEPLOY_MANIFEST.unlink()
-    fetch_deploy_manifest(env)
-    if not DEPLOY_MANIFEST.exists():
-        raise ValueError('FLEET_DEPLOY_BRANCH_REQUIRED')
-    return fleet_records(DEPLOY_MANIFEST.read_text())
+def fresh_fleet_records(target, planned):
+    """发布前重读同一目标，禁止策略退回计划代次之前或同代次改变灰度开关。"""
+    content = fetch_deploy_manifest(target)
+    release_policy(content, planned)
+    return fleet_records(content)
 
 
 def baseline_floors():
@@ -357,7 +354,7 @@ def stamp_admin_version(output, version):
     path.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + '\n')
 
 
-def build(service):
+def build(service, target, planned):
     global STAGE
     publisher = module('ghcr_publish', Path(__file__).with_name('ghcr-publish.py'))
     delivery = module('ghcr_delivery', Path(__file__).with_name('ghcr-delivery.py'))
@@ -369,7 +366,7 @@ def build(service):
 
     def resolve_version():
         client.check_private_existing()
-        records = fresh_fleet_records()
+        records = fresh_fleet_records(target, planned)
         floors = [record['tag'] for record in records if record['tag'].startswith(service + '-v')]
         baseline = baseline_floors().get(service)
         if baseline:
@@ -436,7 +433,13 @@ def main():
     global STAGE
     if sys.argv[1] == 'checkout':
         checkout()
+    elif sys.argv[1] == 'checkout-fleet':
+        target = fleet_target(os.environ.pop('FLEET_RELEASE_TARGET', ''))
+        checkout()
+        content = retry('读取部署清单', lambda: fetch_deploy_manifest(target), (RuntimeError,))
+        DEPLOY_MANIFEST.write_text(json.dumps({'releasePolicy': release_policy(content)}))
     elif sys.argv[1] == 'plan':
+        policy = release_policy(DEPLOY_MANIFEST.read_text())
         catalog = module('source_catalog', ROOT / 'deploy/scripts/prepare-service-ci-context.py')
         platforms = source_platforms(catalog)
         names = sorted(catalog.SERVICES) + ['admin']
@@ -464,14 +467,16 @@ def main():
             out.write('has_services=' + str(bool(names)).lower() + '\n')
             # 只重跑失败任务时本任务不再执行，后续任务据此读取原计划并拒绝更早的收据。
             out.write('attempt=' + os.environ['GITHUB_RUN_ATTEMPT'] + '\n')
+            out.write('policy=' + json.dumps(policy) + '\n')
             out.write('platforms=' + ','.join(platforms) + '\n')
         if os.environ.get('PUBLISH_RECEIPTS') == 'true':
-            policy = release_policy((ROOT / MANIFEST).read_text(), deploy_manifest())
             # explicit：补建指定服务，只代表部分服务，不能作为该源码提交的整批 PR 收据。
             plan = {'schema': 'cloudlinkpos.public-source-plan/v1', 'sourceSHA': os.environ['SOURCE_SHA'], 'beforeSHA': before, 'expectedServices': names, 'publicationPolicy': policy, 'selection': 'explicit' if selected not in ('all', 'changed') else selected}
             Path('source-build-plan.json').write_text(json.dumps(plan, indent=2) + '\n')
     else:
-        build(os.environ['BUILD_SERVICE'])
+        target = fleet_target(os.environ.pop('FLEET_RELEASE_TARGET', ''))
+        planned = checked_policy(json.loads(os.environ['EXPECTED_POLICY'], object_pairs_hook=unique_fields), MIGRATION_FLOOR)
+        build(os.environ['BUILD_SERVICE'], target, planned)
 
 
 if __name__ == '__main__':

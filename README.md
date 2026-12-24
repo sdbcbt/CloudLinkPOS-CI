@@ -15,7 +15,9 @@
 
 `private-main.yml` 调用 `full-version-build.yml`，按私库推送前后提交识别受影响服务。`services` 默认 `changed`；`services` 填逗号分隔的服务名（如 `inventory-rpc,iot-rpc`）时只构建这些服务（每次构建都会生成新版本号），该入口只能由通知机器人派发，见下方「派发者限制」。补建批次只写入 `builds/` 与 `catalog.json`，不写 `sources/<提交>.json`，避免以部分服务冒充该提交的整批 PR 收据。构建只推送版本号和 latest，不生成 SHA 标签。每个成功服务的私有访问证据与整批计划核对后，由 `ci/publish-receipts.py` 将白名单元数据写入 `source-build-receipts` 分支；源码、日志和凭据不进入该分支。收据文件存在不代表工作流已结束，生产发布服务还必须核对具体 run/attempt 的最终成功结果。
 
-生产后台的全局发布模式保存在私库 Fleet 清单的 `releasePolicy`。受管清单迁到 Fleet 专用部署分支 `fleet-deploy-do-not-delete`（该分支严禁删除）后，主线清单冻结；构建计划同时读取主线与部署分支两份清单，取 `generation` 较高的策略，迁移前后都无需额外开关。关闭时，生产服务核验本批构建成功、策略代次一致、正式版本就绪及源码未倒退后，使用生产专用 GitHub App 更新私库清单，由 Fleet 发布；开启时保留待灰度版本，公开 CI 不能绕过。进行中的任务、候选基础设施及灰度页面不会因关闭开关被删除。公开 CI 不持有私库源码或部署清单写入凭据。
+构建计划从受管 Fleet 清单读取 `releasePolicy`。先在仓库 Actions Secret `FLEET_RELEASE_TARGET` 设置仅含 `branch` 和 `manifestPath` 的 JSON 对象。分支格式为 `fleet-<名称>-do-not-delete`，清单路径为 `deploy/helm/<目录>/fleet/images.yaml`。配置中不放凭据。部署目标由仓库管理，派发参数不能覆盖。公开 CI 只读私库，收据只保留策略的 `generation` 和 `grayRequired`。
+
+切换前核对新清单的当前策略和固定镜像。已有公开收据的迁移下限为第 11 代、`grayRequired=false`。改变开关必须递增代次。先准备清单和受控配置，再切换构建流程。目标缺失、读取失败、策略缺失、低于下限或同代次开关冲突时停止。每个服务分配版本前重新读取同一部署目标，核对计划代次并使用实际部署记录、基线和仓库标签计算版本下限。收据绑定计划时的策略，生产发布服务另行核对策略和上线条件。保留原分支及历史收据。
 
 ### 构建失败与重跑
 
