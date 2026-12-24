@@ -201,6 +201,19 @@ def fleet_target(raw):
     return branch, path
 
 
+def target_id(target, run_id):
+    """按规范化的分支、清单路径与运行编号绑定目标，只在本次运行各作业间传递摘要。"""
+    encoded = json.dumps([run_id, *target], separators=(',', ':')).encode()
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def checked_target():
+    target = fleet_target(os.environ.pop('FLEET_RELEASE_TARGET', ''))
+    if target_id(target, os.environ['GITHUB_RUN_ID']) != os.environ.get('EXPECTED_TARGET'):
+        raise ValueError('FLEET_TARGET_CHANGED_REPLAN_REQUIRED')
+    return target
+
+
 def fetch_deploy_manifest(target):
     """按分支确定唯一提交，在独立临时仓库读取同一提交下的清单。"""
     branch, path = target
@@ -217,12 +230,17 @@ def fetch_deploy_manifest(target):
         return run(['git', 'show', 'FETCH_HEAD:' + path], directory).decode()
 
 
-def checked_policy(policy, floor):
+def checked_policy(policy, floor=None):
     if not isinstance(policy, dict) or type(policy.get('grayRequired')) is not bool or type(policy.get('generation')) is not int or not 1 <= policy['generation'] < 2**63:
         raise ValueError('FLEET_POLICY_INVALID')
-    if policy['generation'] < floor['generation'] or (policy['generation'] == floor['generation'] and policy['grayRequired'] != floor['grayRequired']):
+    if floor is not None and (policy['generation'] < floor['generation'] or (
+            policy['generation'] == floor['generation'] and policy['grayRequired'] != floor['grayRequired'])):
         raise ValueError('FLEET_POLICY_CONFLICT')
     return {'generation': policy['generation'], 'grayRequired': policy['grayRequired']}
+
+
+def expected_policy():
+    return checked_policy(json.loads(os.environ['EXPECTED_POLICY'], object_pairs_hook=unique_fields), MIGRATION_FLOOR)
 
 
 def release_policy(content, floor=MIGRATION_FLOOR):
@@ -438,6 +456,8 @@ def main():
         checkout()
         content = retry('读取部署清单', lambda: fetch_deploy_manifest(target), (RuntimeError,))
         DEPLOY_MANIFEST.write_text(json.dumps({'releasePolicy': release_policy(content)}))
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+            out.write('target=' + target_id(target, os.environ['GITHUB_RUN_ID']) + '\n')
     elif sys.argv[1] == 'plan':
         policy = release_policy(DEPLOY_MANIFEST.read_text())
         catalog = module('source_catalog', ROOT / 'deploy/scripts/prepare-service-ci-context.py')
@@ -474,9 +494,7 @@ def main():
             plan = {'schema': 'cloudlinkpos.public-source-plan/v1', 'sourceSHA': os.environ['SOURCE_SHA'], 'beforeSHA': before, 'expectedServices': names, 'publicationPolicy': policy, 'selection': 'explicit' if selected not in ('all', 'changed') else selected}
             Path('source-build-plan.json').write_text(json.dumps(plan, indent=2) + '\n')
     else:
-        target = fleet_target(os.environ.pop('FLEET_RELEASE_TARGET', ''))
-        planned = checked_policy(json.loads(os.environ['EXPECTED_POLICY'], object_pairs_hook=unique_fields), MIGRATION_FLOOR)
-        build(os.environ['BUILD_SERVICE'], target, planned)
+        build(os.environ['BUILD_SERVICE'], checked_target(), expected_policy())
 
 
 if __name__ == '__main__':

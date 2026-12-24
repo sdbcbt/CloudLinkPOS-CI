@@ -192,7 +192,7 @@ class Workflow(unittest.TestCase):
     def test_plan_platforms_reach_build_latest_and_receipts(self):
         content = (Path(__file__).parents[1] / '.github/workflows/full-version-build.yml').read_text()
         self.assertIn('platforms: ${{ steps.plan.outputs.platforms }}', content)
-        self.assertEqual(content.count('EXPECTED_PLATFORMS: ${{ needs.plan.outputs.platforms }}'), 3)
+        self.assertEqual(content.count('EXPECTED_PLATFORMS: ${{ needs.plan.outputs.platforms }}'), 4)
         tests = (Path(__file__).parents[1] / '.github/workflows/full-build-tests.yml').read_text()
         self.assertIn('python3 ci/platform_test.py', tests)
         self.assertIn("'ci/platform_test.py'", tests)

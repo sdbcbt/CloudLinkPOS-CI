@@ -64,14 +64,21 @@ class DeployFetch(unittest.TestCase):
             snapshot = Path(directory) / 'policy.json'
             with patch.object(BUILD, 'DEPLOY_MANIFEST', snapshot), patch.object(BUILD, 'checkout'), \
                     patch.object(BUILD.sys, 'argv', ['full-build.py', 'checkout-fleet']), \
-                    patch.dict(BUILD.os.environ, {'FLEET_RELEASE_TARGET': json.dumps(self.target)}), \
+                    patch.dict(BUILD.os.environ, {'FLEET_RELEASE_TARGET': json.dumps(self.target), 'GITHUB_RUN_ID': '123',
+                                                  'GITHUB_OUTPUT': str(Path(directory) / 'out')}), \
                     patch.object(BUILD, 'fetch_deploy_manifest', fetch):
                 BUILD.main()
             self.assertEqual(json.loads(snapshot.read_text()), {'releasePolicy': policy})
+            output = (Path(directory) / 'out').read_text()
+            self.assertRegex(output, '^target=[0-9a-f]{64}\n$')
+            self.assertNotIn(self.target['branch'], output)
+            self.assertNotIn(self.target['manifestPath'], output)
 
     def test_build_requires_plan_and_passes_target_with_policy(self):
         policy = {'generation': 14, 'grayRequired': True}
-        env = {'FLEET_RELEASE_TARGET': json.dumps(self.target), 'BUILD_SERVICE': 'svc', 'EXPECTED_POLICY': json.dumps(policy)}
+        target_id = BUILD.target_id(BUILD.fleet_target(json.dumps(self.target)), '123')
+        env = {'FLEET_RELEASE_TARGET': json.dumps(self.target, sort_keys=True), 'BUILD_SERVICE': 'svc',
+               'EXPECTED_POLICY': json.dumps(policy), 'GITHUB_RUN_ID': '123', 'EXPECTED_TARGET': target_id}
         with patch.object(BUILD.sys, 'argv', ['full-build.py', 'build']), patch.object(BUILD, 'build') as build:
             with patch.dict(BUILD.os.environ, dict(env, EXPECTED_POLICY='{}')), self.assertRaises(ValueError):
                 BUILD.main()
@@ -80,6 +87,19 @@ class DeployFetch(unittest.TestCase):
                 BUILD.main()
                 self.assertNotIn('FLEET_RELEASE_TARGET', BUILD.os.environ)
             build.assert_called_once_with('svc', (self.target['branch'], self.target['manifestPath']), policy)
+
+    def test_retry_rejects_changed_branch_or_path_even_for_identical_policy(self):
+        original = BUILD.fleet_target(json.dumps(self.target))
+        expected = BUILD.target_id(original, '123')
+        self.assertNotEqual(expected, BUILD.target_id(original, '124'))
+        env = {'EXPECTED_TARGET': expected, 'GITHUB_RUN_ID': '123', 'GITHUB_RUN_ATTEMPT': '2',
+               'BUILD_SERVICE': 'svc', 'EXPECTED_POLICY': json.dumps({'generation': 14, 'grayRequired': True})}
+        with patch.object(BUILD.sys, 'argv', ['full-build.py', 'build']), patch.object(BUILD, 'build') as build:
+            for change in ({'branch': 'fleet-other-do-not-delete'}, {'manifestPath': 'deploy/helm/other/fleet/images.yaml'}):
+                with self.subTest(change=change), patch.dict(BUILD.os.environ, env,
+                        FLEET_RELEASE_TARGET=json.dumps(dict(self.target, **change))), self.assertRaisesRegex(ValueError, 'FLEET_TARGET_CHANGED'):
+                    BUILD.main()
+            build.assert_not_called()
 
     def test_cli_never_reports_target_or_credentials_on_failure(self):
         env = {'FLEET_RELEASE_TARGET': json.dumps(dict(self.target, extra='hidden')), 'SOURCE_TOKEN': 'test-only'}
