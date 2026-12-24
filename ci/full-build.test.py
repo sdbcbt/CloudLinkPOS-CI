@@ -2,6 +2,8 @@
 import importlib.util
 import json
 import hashlib
+import subprocess
+import sys
 import tempfile
 from unittest.mock import patch
 from pathlib import Path
@@ -18,25 +20,95 @@ def manifest(generation, gray, comment=True):
 
 
 class Policy(unittest.TestCase):
-    def test_deploy_branch_policy_wins_only_with_higher_generation(self):
-        # 迁移前部署分支滞后同步：主线代次更高时用主线。
-        self.assertEqual(BUILD.release_policy(manifest(5, True), manifest(4, False)), {'grayRequired': True, 'generation': 5})
-        # 迁移后主线清单冻结：部署分支代次更高时用部署分支。
-        self.assertEqual(BUILD.release_policy(manifest(4, False), manifest(6, True)), {'grayRequired': True, 'generation': 6})
-        self.assertEqual(BUILD.release_policy(manifest(4, False), manifest(4, True)), {'grayRequired': False, 'generation': 4})
+    def test_uses_deployed_policy_and_rejects_regression_or_conflict(self):
+        self.assertEqual(BUILD.release_policy(manifest(11, False)), {'grayRequired': False, 'generation': 11})
+        self.assertEqual(BUILD.release_policy(manifest(13, True, False)), {'grayRequired': True, 'generation': 13})
+        for generation, gray in ((10, False), (11, True)):
+            with self.subTest(generation=generation), self.assertRaisesRegex(ValueError, 'FLEET_POLICY_CONFLICT'):
+                BUILD.release_policy(manifest(generation, gray))
 
-    def test_missing_deploy_branch_falls_back_to_main(self):
-        self.assertEqual(BUILD.release_policy(manifest(3, True, False), None)['generation'], 3)
+    def test_missing_invalid_or_ambiguous_policy_is_rejected(self):
+        for raw in ('{}', '[]', '{"releasePolicy":null}', manifest(True, True), manifest(12, 'yes'),
+                    '{"releasePolicy":{"generation":13,"grayRequired":true,"grayRequired":false}}'):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                BUILD.release_policy(raw)
 
-    def test_invalid_policy_is_rejected_on_either_branch(self):
-        broken = json.dumps({'releasePolicy': {'grayRequired': 'yes', 'generation': 1}})
-        with self.assertRaises(ValueError):
-            BUILD.release_policy(broken, None)
-        with self.assertRaises(ValueError):
-            BUILD.release_policy(manifest(3, True), broken)
+    def test_policy_exposes_only_public_fields(self):
+        policy = {'generation': 14, 'grayRequired': True}
+        raw = json.dumps({'releasePolicy': dict(policy, extra='internal')})
+        self.assertEqual(BUILD.release_policy(raw), policy)
 
 
 class DeployFetch(unittest.TestCase):
+    target = {'branch': 'fleet-fixture-do-not-delete', 'manifestPath': 'deploy/helm/fixture/fleet/images.yaml'}
+    ref = ('a' * 40 + '\trefs/heads/' + target['branch'] + '\n').encode()
+
+    def test_target_requires_restricted_branch_and_path(self):
+        for raw in ('', 'bad', '{}', '[]', '{"branch":42}', json.dumps(dict(self.target, branch='main')),
+                    json.dumps(dict(self.target, branch='fleet-*-do-not-delete')),
+                    json.dumps(dict(self.target, manifestPath='deploy/helm/../fleet/images.yaml')),
+                    json.dumps(dict(self.target, manifestPath='other.yaml'))):
+            with self.subTest(raw=raw), self.assertRaisesRegex(ValueError, '^FLEET_TARGET_INVALID$'):
+                BUILD.fleet_target(raw)
+
+    def test_checkout_caches_only_policy_and_does_not_forward_target(self):
+        policy = {'generation': 14, 'grayRequired': True}
+        content = json.dumps({'releasePolicy': dict(policy, extra='private'), 'flagger': {'data': 'private'}})
+
+        def fetch(target):
+            self.assertNotIn('FLEET_RELEASE_TARGET', BUILD.os.environ)
+            self.assertEqual(target, (self.target['branch'], self.target['manifestPath']))
+            return content
+
+        with tempfile.TemporaryDirectory() as directory:
+            snapshot = Path(directory) / 'policy.json'
+            with patch.object(BUILD, 'DEPLOY_MANIFEST', snapshot), patch.object(BUILD, 'checkout'), \
+                    patch.object(BUILD.sys, 'argv', ['full-build.py', 'checkout-fleet']), \
+                    patch.dict(BUILD.os.environ, {'FLEET_RELEASE_TARGET': json.dumps(self.target), 'GITHUB_RUN_ID': '123',
+                                                  'GITHUB_OUTPUT': str(Path(directory) / 'out')}), \
+                    patch.object(BUILD, 'fetch_deploy_manifest', fetch):
+                BUILD.main()
+            self.assertEqual(json.loads(snapshot.read_text()), {'releasePolicy': policy})
+            output = (Path(directory) / 'out').read_text()
+            self.assertRegex(output, '^target=[0-9a-f]{64}\n$')
+            self.assertNotIn(self.target['branch'], output)
+            self.assertNotIn(self.target['manifestPath'], output)
+
+    def test_build_requires_plan_and_passes_target_with_policy(self):
+        policy = {'generation': 14, 'grayRequired': True}
+        target_id = BUILD.target_id(BUILD.fleet_target(json.dumps(self.target)), '123')
+        env = {'FLEET_RELEASE_TARGET': json.dumps(self.target, sort_keys=True), 'BUILD_SERVICE': 'svc',
+               'EXPECTED_POLICY': json.dumps(policy), 'GITHUB_RUN_ID': '123', 'EXPECTED_TARGET': target_id}
+        with patch.object(BUILD.sys, 'argv', ['full-build.py', 'build']), patch.object(BUILD, 'build') as build:
+            with patch.dict(BUILD.os.environ, dict(env, EXPECTED_POLICY='{}')), self.assertRaises(ValueError):
+                BUILD.main()
+            build.assert_not_called()
+            with patch.dict(BUILD.os.environ, env):
+                BUILD.main()
+                self.assertNotIn('FLEET_RELEASE_TARGET', BUILD.os.environ)
+            build.assert_called_once_with('svc', (self.target['branch'], self.target['manifestPath']), policy)
+
+    def test_retry_rejects_changed_branch_or_path_even_for_identical_policy(self):
+        original = BUILD.fleet_target(json.dumps(self.target))
+        expected = BUILD.target_id(original, '123')
+        self.assertNotEqual(expected, BUILD.target_id(original, '124'))
+        env = {'EXPECTED_TARGET': expected, 'GITHUB_RUN_ID': '123', 'GITHUB_RUN_ATTEMPT': '2',
+               'BUILD_SERVICE': 'svc', 'EXPECTED_POLICY': json.dumps({'generation': 14, 'grayRequired': True})}
+        with patch.object(BUILD.sys, 'argv', ['full-build.py', 'build']), patch.object(BUILD, 'build') as build:
+            for change in ({'branch': 'fleet-other-do-not-delete'}, {'manifestPath': 'deploy/helm/other/fleet/images.yaml'}):
+                with self.subTest(change=change), patch.dict(BUILD.os.environ, env,
+                        FLEET_RELEASE_TARGET=json.dumps(dict(self.target, **change))), self.assertRaisesRegex(ValueError, 'FLEET_TARGET_CHANGED'):
+                    BUILD.main()
+            build.assert_not_called()
+
+    def test_cli_never_reports_target_or_credentials_on_failure(self):
+        env = {'FLEET_RELEASE_TARGET': json.dumps(dict(self.target, extra='hidden')), 'SOURCE_TOKEN': 'test-only'}
+        result = subprocess.run([sys.executable, '-B', BUILD.__file__, 'checkout-fleet'], capture_output=True, env=env, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('FLEET_TARGET_INVALID', result.stderr)
+        for private in (*self.target.values(), 'test-only', 'hidden'):
+            self.assertNotIn(private, result.stderr + result.stdout)
+
     def run_fetch(self, outputs):
         calls = []
 
@@ -46,27 +118,40 @@ class DeployFetch(unittest.TestCase):
             if isinstance(value, Exception):
                 raise value
             return value or b''
-        with tempfile.TemporaryDirectory() as directory, patch.object(BUILD, 'run', fake), patch.object(BUILD, 'DEPLOY_MANIFEST', Path(directory) / 'm.yaml') as target:
-            BUILD.fetch_deploy_manifest({})
-            return calls, (target.read_text() if target.exists() else None)
+        with patch.object(BUILD, 'run', fake), patch.dict(BUILD.os.environ, {'SOURCE_TOKEN': 'fixture'}):
+            content = BUILD.fetch_deploy_manifest(BUILD.fleet_target(json.dumps(self.target)))
+        return calls, content
 
-    def test_absent_branch_falls_back_without_fetch(self):
-        calls, saved = self.run_fetch({'ls-remote': b''})
-        self.assertIsNone(saved)
-        self.assertEqual([c[1] for c in calls], ['ls-remote'])
+    def test_absent_mismatched_or_multiple_refs_stop(self):
+        for ref in (b'', self.ref.replace(b'fixture', b'other'), self.ref * 2):
+            with self.subTest(ref=ref), self.assertRaisesRegex(ValueError, 'FLEET_DEPLOY_BRANCH_REQUIRED'):
+                self.run_fetch({'ls-remote': ref})
 
     def test_read_failure_stops_instead_of_falling_back(self):
-        with self.assertRaises(RuntimeError):
-            self.run_fetch({'ls-remote': RuntimeError('阶段失败')})
-        with self.assertRaises(RuntimeError):
-            self.run_fetch({'ls-remote': ('a' * 40 + '\trefs/heads/x\n').encode(), 'fetch': RuntimeError('阶段失败')})
+        for action in ('ls-remote', 'fetch', 'show'):
+            with self.subTest(action=action), self.assertRaises(RuntimeError):
+                self.run_fetch({'ls-remote': self.ref, action: RuntimeError('阶段失败')})
 
     def test_branch_is_fetched_in_separate_repository(self):
-        calls, saved = self.run_fetch({'ls-remote': ('a' * 40 + '\trefs/heads/x\n').encode(), 'show': manifest(7, True).encode()})
-        self.assertEqual(BUILD.release_policy(manifest(4, False), saved)['generation'], 7)
+        calls, saved = self.run_fetch({'ls-remote': self.ref, 'show': manifest(15, True).encode()})
+        self.assertEqual(BUILD.release_policy(saved)['generation'], 15)
+        self.assertEqual(calls[0][-1], 'refs/heads/' + self.target['branch'])
+        self.assertEqual(calls[-1][-1], 'FETCH_HEAD:' + self.target['manifestPath'])
         fetch = next(c for c in calls if c[1] == 'fetch')
         self.assertIn('a' * 40, fetch)
         self.assertNotIn(str(BUILD.ROOT), fetch)
+
+    def test_version_floor_rereads_target_and_checks_planned_policy(self):
+        target = BUILD.fleet_target(json.dumps(self.target))
+        image = {'repository': 'fixture', 'tag': 'svc-v1.2.3', 'digest': 'sha256:' + 'a' * 64}
+        raw = json.dumps({'releasePolicy': {'generation': 15, 'grayRequired': False}, 'flagger': {'images': {'svc': image}}})
+        with patch.object(BUILD, 'fetch_deploy_manifest', return_value=raw) as fetch:
+            records = BUILD.fresh_fleet_records(target, {'generation': 14, 'grayRequired': True})
+            fetch.assert_called_once_with(target)
+            self.assertEqual(BUILD.next_version('svc', [], [record['tag'] for record in records]), 'svc-v1.2.4')
+        for raw in (manifest(13, True), manifest(14, False), '{}'):
+            with self.subTest(raw=raw), patch.object(BUILD, 'fetch_deploy_manifest', return_value=raw), self.assertRaises(ValueError):
+                BUILD.fresh_fleet_records(target, {'generation': 14, 'grayRequired': True})
 
 
 class Versions(unittest.TestCase):

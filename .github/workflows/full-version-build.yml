@@ -42,6 +42,8 @@ jobs:
       has_services: ${{ steps.plan.outputs.has_services }}
       # 整批镜像平台固定 linux/amd64；构建、latest 推进与收据逐项核对，其他值视为新旧工作流交叉并停止。
       platforms: ${{ steps.plan.outputs.platforms }}
+      policy: ${{ steps.plan.outputs.policy }}
+      target: ${{ steps.fleet.outputs.target }}
       # 计划所属的尝试；只重跑失败任务时保持原值。
       attempt: ${{ steps.plan.outputs.attempt }}
     steps:
@@ -70,10 +72,12 @@ jobs:
           repositories: CloudLinkPOS
           permission-contents: read
       - name: 核验并读取固定私库主线
+        id: fleet
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}
           SOURCE_TOKEN: ${{ steps.auth.outputs.token }}
-        run: python3 automation/ci/full-build.py checkout
+          FLEET_RELEASE_TARGET: ${{ secrets.FLEET_RELEASE_TARGET }}
+        run: python3 automation/ci/full-build.py checkout-fleet
       - id: setup-go
         uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
         continue-on-error: true
@@ -91,6 +95,11 @@ jobs:
           SOURCE_BEFORE_SHA: ${{ inputs.before_sha }}
           PUBLISH_RECEIPTS: ${{ inputs.publish_receipts }}
         run: python3 automation/ci/full-build.py plan
+      - name: 核对发布计划与历史收据策略
+        env:
+          RECEIPT_TOKEN: ${{ github.token }}
+          EXPECTED_POLICY: ${{ steps.plan.outputs.policy }}
+        run: python3 automation/ci/publish-receipts.py --check-plan
       - name: 只保存自动发布元数据计划
         if: inputs.publish_receipts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -172,6 +181,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           SOURCE_TOKEN: ${{ steps.auth.outputs.token }}
+          FLEET_RELEASE_TARGET: ${{ secrets.FLEET_RELEASE_TARGET }}
+          EXPECTED_POLICY: ${{ needs.plan.outputs.policy }}
+          EXPECTED_TARGET: ${{ needs.plan.outputs.target }}
         run: python3 automation/ci/full-build.py build
       - name: 仅保存本次已验证的版本和摘要收据
         id: save-receipt
@@ -260,8 +272,19 @@ jobs:
           done
           echo '::error::服务收据取回失败'
           exit 1
+      - name: 在串行发布前复核目标与最新收据策略
+        id: preflight
+        env:
+          RECEIPT_TOKEN: ${{ github.token }}
+          FLEET_RELEASE_TARGET: ${{ secrets.FLEET_RELEASE_TARGET }}
+          EXPECTED_TARGET: ${{ needs.plan.outputs.target }}
+          EXPECTED_POLICY: ${{ needs.plan.outputs.policy }}
+          PUBLISH_RECEIPTS: ${{ inputs.publish_receipts }}
+          PLAN_ATTEMPT: ${{ needs.plan.outputs.attempt }}
+          EXPECTED_PLATFORMS: ${{ needs.plan.outputs.platforms }}
+        run: python3 automation/ci/publish-receipts.py --before-latest
       - name: 整批构建通过后并行更新 GHCR latest
-        if: needs.build.result == 'success'
+        if: success() && steps.preflight.outcome == 'success' && needs.build.result == 'success'
         env:
           GITHUB_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ inputs.source_sha }}
@@ -270,7 +293,7 @@ jobs:
           EXPECTED_PLATFORMS: ${{ needs.plan.outputs.platforms }}
         run: python3 automation/ci/ghcr-delivery.py --finalize
       - name: 保存公开构建收据供发布服务读取
-        if: inputs.publish_receipts
+        if: success() && steps.preflight.outcome == 'success' && inputs.publish_receipts
         env:
           RECEIPT_TOKEN: ${{ github.token }}
           PLAN_ATTEMPT: ${{ needs.plan.outputs.attempt }}

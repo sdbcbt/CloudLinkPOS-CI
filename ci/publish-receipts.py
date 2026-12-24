@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import runpy
+import sys
 import urllib.error
 import urllib.request
 
@@ -16,6 +17,9 @@ IMAGE = registry_host(required=False) + '/sdbcbt/cloudlinkpos'
 spec = importlib.util.spec_from_file_location('receipt_attempts', Path(__file__).with_name('receipt-attempts.py'))
 ATTEMPTS = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ATTEMPTS)
+spec = importlib.util.spec_from_file_location('full_build', Path(__file__).with_name('full-build.py'))
+BUILD = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(BUILD)
 
 
 def require_single_platform(plan, env):
@@ -41,7 +45,7 @@ def build_batch(folder, env):
     plans = list(folder.rglob('source-build-plan.json'))
     if len(plans) != 1:
         raise ValueError('缺少唯一的构建计划')
-    plan = json.loads(plans[0].read_text())
+    plan = json.loads(plans[0].read_text(), object_pairs_hook=BUILD.unique_fields)
     names = plan['expectedServices']
     policy = plan['publicationPolicy']
     if plan['schema'] != 'cloudlinkpos.public-source-plan/v1' or not re.fullmatch('[0-9a-f]{40}', plan['sourceSHA']) or not re.fullmatch('[0-9a-f]{40}', plan['beforeSHA']) or len(names) != len(set(names)) or not all(re.fullmatch('[a-z][a-z0-9-]*', name) for name in names):
@@ -84,26 +88,62 @@ def partial_selection(folder):
     return selection == 'explicit'
 
 
+def checked_index(planned):
+    """按同一父提交核对全部索引项，拒绝丢失、回退或同代次不同开关。"""
+    reference = api('GET', '/git/ref/heads/' + BRANCH)
+    if not reference or reference.get('ref') != 'refs/heads/' + BRANCH:
+        raise ValueError('RECEIPT_HISTORY_REQUIRED')
+    parent = reference['object']['sha']
+    if not re.fullmatch('[0-9a-f]{40}', parent):
+        raise ValueError('RECEIPT_HISTORY_INVALID')
+    old = api('GET', '/contents/index.json?ref=' + parent)
+    if not old or old.get('encoding') != 'base64':
+        raise ValueError('RECEIPT_HISTORY_REQUIRED')
+    raw = base64.b64decode(''.join(old['content'].split()), validate=True)
+    index = json.loads(raw, object_pairs_hook=BUILD.unique_fields)
+    if not isinstance(index, list) or not 1 <= len(index) <= 1000:
+        raise ValueError('RECEIPT_HISTORY_INVALID')
+    floor = BUILD.MIGRATION_FLOOR
+    seen = {floor['generation']: floor['grayRequired']}
+    for item in index:
+        policy = BUILD.checked_policy(item.get('publicationPolicy') if isinstance(item, dict) else None)
+        generation = policy['generation']
+        if seen.setdefault(generation, policy['grayRequired']) != policy['grayRequired']:
+            raise ValueError('FLEET_POLICY_CONFLICT')
+        if generation > floor['generation']:
+            floor = policy
+    BUILD.checked_policy(planned, floor)
+    return parent, index
+
+
+def check_plan():
+    checked_index(BUILD.expected_policy())
+
+
+def before_latest():
+    """在收据串行作业中重新核验，覆盖并发构建及仅重跑该作业的情况。"""
+    BUILD.checked_target()
+    planned = BUILD.expected_policy()
+    if os.environ['PUBLISH_RECEIPTS'] == 'true':
+        batch = build_batch(Path('input'), os.environ)
+        if batch['publicationPolicy'] != planned:
+            raise ValueError('FLEET_POLICY_CONFLICT')
+    checked_index(planned)
+
+
 def main():
     if os.environ['GITHUB_REPOSITORY'] != REPO or os.environ['GITHUB_REF'] != 'refs/heads/main':
         raise ValueError('只允许受管主线保存收据')
     batch = build_batch(Path('input'), os.environ)
     path = 'builds/' + batch['sourceSHA'] + '/' + batch['runID'] + '-' + batch['attempt'] + '.json'
-    reference = api('GET', '/git/ref/heads/' + BRANCH)
-    parent = reference['object']['sha'] if reference else None
-    index = []
-    if parent:
-        old = api('GET', '/contents/index.json?ref=' + parent)
-        if old:
-            index = json.loads(base64.b64decode(old['content']))
+    parent, index = checked_index(batch['publicationPolicy'])
     record = {key: batch[key] for key in ('sourceSHA', 'beforeSHA', 'runID', 'attempt', 'workflowSHA', 'publicationPolicy')}
     record['path'] = path
     index = [record] + [item for item in index if item['path'] != path]
     catalog = []
-    if parent:
-        previous = api('GET', '/contents/catalog.json?ref=' + parent)
-        if previous:
-            catalog = json.loads(base64.b64decode(previous['content']))
+    previous = api('GET', '/contents/catalog.json?ref=' + parent)
+    if previous:
+        catalog = json.loads(base64.b64decode(previous['content']))
     summary = {key: value for key, value in batch.items() if key != 'receipts'}
     summary['path'] = path
     new_entries = [dict(summary, receipts=[receipt]) for receipt in batch['receipts']]
@@ -118,16 +158,19 @@ def main():
     if not partial_selection(Path('input')):
         files['sources/' + batch['sourceSHA'] + '.json'] = batch
     tree = {'tree': [{'path': name, 'mode': '100644', 'type': 'blob', 'content': json.dumps(value, ensure_ascii=False, indent=2) + '\n'} for name, value in files.items()]}
-    if parent:
-        tree['base_tree'] = api('GET', '/git/commits/' + parent)['tree']['sha']
+    tree['base_tree'] = api('GET', '/git/commits/' + parent)['tree']['sha']
     sha = api('POST', '/git/trees', tree)['sha']
-    commit = api('POST', '/git/commits', {'message': '保存主线构建版本收据\n\n记录固定源码、服务版本与镜像摘要，供生产发布服务核对实际工作流结果后使用。', 'tree': sha, 'parents': [parent] if parent else []})['sha']
-    if parent:
-        api('PATCH', '/git/refs/heads/' + BRANCH, {'sha': commit, 'force': False})
-    else:
-        api('POST', '/git/refs', {'ref': 'refs/heads/' + BRANCH, 'sha': commit})
+    commit = api('POST', '/git/commits', {'message': '保存主线构建版本收据\n\n记录固定源码、服务版本与镜像摘要，供生产发布服务核对实际工作流结果后使用。', 'tree': sha, 'parents': [parent]})['sha']
+    api('PATCH', '/git/refs/heads/' + BRANCH, {'sha': commit, 'force': False})
     print('已保存版本元数据；生产仍须核验工作流完成结果及当前发布策略。')
 
 
 if __name__ == '__main__':
-    main()
+    if sys.argv[1:] == ['--check-plan']:
+        check_plan()
+    elif sys.argv[1:] == ['--before-latest']:
+        before_latest()
+    elif not sys.argv[1:]:
+        main()
+    else:
+        raise SystemExit('未知的收据操作')
