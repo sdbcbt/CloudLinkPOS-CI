@@ -1,0 +1,49 @@
+{
+  "sourceSHA": "2cc0e72b71b5205f413e1facb41288efee49b542",
+  "beforeSHA": "a5682f6d6322e6e70b83771aadbffc8a5d28d6ab",
+  "expectedServices": [
+    "grayconfig-api"
+  ],
+  "publicationPolicy": {
+    "grayRequired": false,
+    "generation": 11
+  },
+  "schema": "cloudlinkpos.public-source-build/v1",
+  "sourceRepository": "sdbcbt/CloudLinkPOS",
+  "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+  "runID": "51808056333",
+  "attempt": "1",
+  "workflowSHA": "e1912db1946e1378ad2ee0eababba67032a0edda",
+  "workflowPath": ".github/workflows/private-main.yml",
+  "receipts": [
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "2cc0e72b71b5205f413e1facb41288efee49b542",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "e1912db1946e1378ad2ee0eababba67032a0edda",
+      "runID": "51808056333",
+      "attempt": "1",
+      "service": "grayconfig-api",
+      "repository": "registry.proxy.sdnwkj.com/sdbcbt/cloudlinkpos",
+      "tag": "grayconfig-api-v0.3.194",
+      "digest": "sha256:7941a054c10420696a999d82af65ff042533b567fa01f5aceae4f9d0b196541b",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "6461057b0673bd2e5d07a3addf17252e1ddcddc09660c90f3505045b390c1397",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:7941a054c10420696a999d82af65ff042533b567fa01f5aceae4f9d0b196541b",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:7941a054c10420696a999d82af65ff042533b567fa01f5aceae4f9d0b196541b"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:7941a054c10420696a999d82af65ff042533b567fa01f5aceae4f9d0b196541b"
+      }
+    }
+  ]
+}
