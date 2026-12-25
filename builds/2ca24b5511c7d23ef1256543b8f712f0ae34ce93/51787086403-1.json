@@ -1,0 +1,49 @@
+{
+  "sourceSHA": "2ca24b5511c7d23ef1256543b8f712f0ae34ce93",
+  "beforeSHA": "3048cee00332a77afbb39cff10a2900dc949f44f",
+  "expectedServices": [
+    "wechat-rpc"
+  ],
+  "publicationPolicy": {
+    "grayRequired": false,
+    "generation": 11
+  },
+  "schema": "cloudlinkpos.public-source-build/v1",
+  "sourceRepository": "sdbcbt/CloudLinkPOS",
+  "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+  "runID": "51787086403",
+  "attempt": "1",
+  "workflowSHA": "e1912db1946e1378ad2ee0eababba67032a0edda",
+  "workflowPath": ".github/workflows/private-main.yml",
+  "receipts": [
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "2ca24b5511c7d23ef1256543b8f712f0ae34ce93",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "e1912db1946e1378ad2ee0eababba67032a0edda",
+      "runID": "51787086403",
+      "attempt": "1",
+      "service": "wechat-rpc",
+      "repository": "registry.proxy.sdnwkj.com/sdbcbt/cloudlinkpos",
+      "tag": "wechat-rpc-v0.3.102",
+      "digest": "sha256:965c76e3b509133ca3c7f8732494fdd4b281aa9c025878b09c32c4d3a8355dbb",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "3fb008d9e8a61ddafd3be5ebf67791e0f1c79fdac715818282144912e28deba9",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:965c76e3b509133ca3c7f8732494fdd4b281aa9c025878b09c32c4d3a8355dbb",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:965c76e3b509133ca3c7f8732494fdd4b281aa9c025878b09c32c4d3a8355dbb"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:965c76e3b509133ca3c7f8732494fdd4b281aa9c025878b09c32c4d3a8355dbb"
+      }
+    }
+  ]
+}
