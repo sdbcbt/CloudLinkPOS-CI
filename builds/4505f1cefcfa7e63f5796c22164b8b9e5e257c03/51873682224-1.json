@@ -1,0 +1,49 @@
+{
+  "sourceSHA": "4505f1cefcfa7e63f5796c22164b8b9e5e257c03",
+  "beforeSHA": "39e5e4de99f34085fe4ce88721d011e9feae9482",
+  "expectedServices": [
+    "inventory-rpc"
+  ],
+  "publicationPolicy": {
+    "grayRequired": false,
+    "generation": 11
+  },
+  "schema": "cloudlinkpos.public-source-build/v1",
+  "sourceRepository": "sdbcbt/CloudLinkPOS",
+  "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+  "runID": "51873682224",
+  "attempt": "1",
+  "workflowSHA": "e1912db1946e1378ad2ee0eababba67032a0edda",
+  "workflowPath": ".github/workflows/private-main.yml",
+  "receipts": [
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "4505f1cefcfa7e63f5796c22164b8b9e5e257c03",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "e1912db1946e1378ad2ee0eababba67032a0edda",
+      "runID": "51873682224",
+      "attempt": "1",
+      "service": "inventory-rpc",
+      "repository": "registry.proxy.sdnwkj.com/sdbcbt/cloudlinkpos",
+      "tag": "inventory-rpc-v0.3.139",
+      "digest": "sha256:2ae9064b7631f136e6483cc6f43d7d162bbe1b4f6c5bedbf1ac7929e903112b0",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "9c061ef67559532d93b388c550712869d556ef8db8a5c20d13ffb6dc3d7636b6",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:2ae9064b7631f136e6483cc6f43d7d162bbe1b4f6c5bedbf1ac7929e903112b0",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:2ae9064b7631f136e6483cc6f43d7d162bbe1b4f6c5bedbf1ac7929e903112b0"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:2ae9064b7631f136e6483cc6f43d7d162bbe1b4f6c5bedbf1ac7929e903112b0"
+      }
+    }
+  ]
+}
