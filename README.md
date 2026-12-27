@@ -90,6 +90,15 @@ Android 需要在本公开仓库配置固定正式签名的 `ANDROID_KEYSTORE_BA
 - 随后 `ci/arch-gate.py selftest` 运行候选分析器自测，属于候选代码，不作为信任依据；自测失败同样阻断本组检查。输出过白名单只防误输出，不能防范有意绕过（候选代码与 scope 中其他候选步骤同权限）。
 - 离线测试：`python3 ci/arch-gate_test.py`（桩分析器夹具，覆盖候选篡改、正常与违规、v1 基线、缺历史、无基线与公开输出）。
 
+### 架构影响报告
+
+`architecture-reports.yml` 跟随「私库主线变更构建」单独运行，用私库主线已合并的脚本生成架构影响报告，并写回私有仓库。报告失败不影响构建、收据和上线。
+
+- 公开输出：`ci/arch-reports.py` 截留全部子进程输出，只放行一行 `arch-reports status=… generated=N published=N failed=N`；出现其他内容即报 `reason=output`，不打印原文。不上传附件，不写缓存。
+- 配置：Secret `ARCH_REPORTS_TARGET`（`{"repository": "sdbcbt/<私有仓库>"}`）、Variable `ARCH_REPORTS_APP_ID`、Secret `ARCH_REPORTS_APP_PRIVATE_KEY`。未配置目标时显示 `status=skip`，不算失败。
+- 权限：读取源码沿用现有只读 App；写报告使用单独的 App，只需报告仓库的 Contents 读写。目标不能是本仓库，推送前核对目标为私有仓库。
+- 离线测试：安装 `PyYAML==6.0.2` 后运行 `python3 ci/arch-reports_test.py`。
+
 ### Go 安装源故障兜底
 
 质量检查与主线构建先用 `actions/setup-go` 安装 Go；该步骤失败（例如 GitHub go-versions 发行包返回 504、回退的 storage.googleapis.com 返回 403）时，由 `ci/setup-go-fallback.sh` 使用 Runner 预装的 Go，以 `GOTOOLCHAIN=go<版本>` 经 `proxy.golang.org` 下载官方工具链，并由 `sum.golang.org` 校验摘要，然后核对实际版本。兜底不使用 direct 下载，也不关闭校验。
