@@ -1,0 +1,74 @@
+name: 生成私库架构影响报告
+# 私库每次合并到 main 都会派发「私库主线变更构建」，本流程随之单独运行：报告失败不影响该次构建的结论，也不影响上线。
+'on':
+  workflow_run:
+    workflows: [私库主线变更构建]
+    types: [requested]
+permissions: {}
+# 连续合并时最多保留一个等待中的运行：每次都补齐最近 60 个主线提交，覆盖后台展示的最近 30 个。
+concurrency:
+  group: architecture-reports
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.repository == 'sdbcbt/CloudLinkPOS-CI' && github.event.workflow_run.event == 'workflow_dispatch' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: 核验派发者为通知机器人
+        env:
+          DISPATCH_ACTOR: ${{ github.event.workflow_run.actor.login }}
+        run: |
+          if [[ "$DISPATCH_ACTOR" != "cloudlinkpos-ci-notifier[bot]" ]]; then
+            echo "::error::本工作流只跟随通知机器人 cloudlinkpos-ci-notifier[bot] 派发的主线构建。"
+            exit 1
+          fi
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: automation
+          persist-credentials: false
+      - name: 读取报告写入目标
+        # 未配置写入目标时跳过，不算失败。目标仓库名加掩码，不进公开日志。
+        id: target
+        env:
+          ARCH_REPORTS_TARGET: ${{ secrets.ARCH_REPORTS_TARGET }}
+        run: python3 -I -B automation/ci/arch-reports.py target
+      - name: 签发私库只读令牌
+        id: source
+        if: steps.target.outputs.repository != ''
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        with:
+          app-id: ${{ vars.CI_APP_ID }}
+          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
+          owner: sdbcbt
+          repositories: CloudLinkPOS
+          permission-contents: read
+          permission-pull-requests: read
+      - name: 签发报告仓库写令牌
+        # 使用单独的 App，读取源码的 App 保持只读；令牌只限报告仓库的内容权限。
+        id: reports
+        if: steps.target.outputs.repository != ''
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        with:
+          app-id: ${{ vars.ARCH_REPORTS_APP_ID }}
+          private-key: ${{ secrets.ARCH_REPORTS_APP_PRIVATE_KEY }}
+          owner: sdbcbt
+          repositories: ${{ steps.target.outputs.repository }}
+          permission-contents: write
+      - id: setup-go
+        if: steps.target.outputs.repository != ''
+        uses: actions/setup-go@d35c59abb061a4a6fb18e82ac0862c26744d6ab5
+        continue-on-error: true
+        with:
+          go-version: '1.26.5'
+          cache: false
+      - name: Go 下载源故障时经模块代理兜底
+        if: steps.setup-go.outcome == 'failure'
+        run: bash automation/ci/setup-go-fallback.sh 1.26.5
+      - name: 静默生成并写回私有仓库
+        if: steps.target.outputs.repository != ''
+        env:
+          SOURCE_TOKEN: ${{ steps.source.outputs.token }}
+          REPORTS_TOKEN: ${{ steps.reports.outputs.token }}
+          REPORTS_REPOSITORY: ${{ steps.target.outputs.repository }}
+        run: python3 -I -B automation/ci/arch-reports.py sync
