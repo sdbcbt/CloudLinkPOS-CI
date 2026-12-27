@@ -1,0 +1,49 @@
+{
+  "sourceSHA": "04afa1e048cce5d3586110f4ecf4176c1368858d",
+  "beforeSHA": "d355304643bcd5662f33d7e9dd2fcd7b01831810",
+  "expectedServices": [
+    "wallet-rpc"
+  ],
+  "publicationPolicy": {
+    "grayRequired": false,
+    "generation": 11
+  },
+  "schema": "cloudlinkpos.public-source-build/v1",
+  "sourceRepository": "sdbcbt/CloudLinkPOS",
+  "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+  "runID": "52080325995",
+  "attempt": "1",
+  "workflowSHA": "df218e09ee481e3460b1ac85b45f42bf923b02ae",
+  "workflowPath": ".github/workflows/private-main.yml",
+  "receipts": [
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "04afa1e048cce5d3586110f4ecf4176c1368858d",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "df218e09ee481e3460b1ac85b45f42bf923b02ae",
+      "runID": "52080325995",
+      "attempt": "1",
+      "service": "wallet-rpc",
+      "repository": "registry.proxy.sdnwkj.com/sdbcbt/cloudlinkpos",
+      "tag": "wallet-rpc-v0.3.97",
+      "digest": "sha256:391c28b38e1009696d3465592d869a24a7d1e559d21edccfe4be78c9da359aee",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "361cb961820e7bd48f5652ba2dbc52fd244d8878d151c5a44aa4467964d093b2",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:391c28b38e1009696d3465592d869a24a7d1e559d21edccfe4be78c9da359aee",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:391c28b38e1009696d3465592d869a24a7d1e559d21edccfe4be78c9da359aee"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:391c28b38e1009696d3465592d869a24a7d1e559d21edccfe4be78c9da359aee"
+      }
+    }
+  ]
+}
