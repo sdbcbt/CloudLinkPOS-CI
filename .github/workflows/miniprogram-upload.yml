@@ -135,7 +135,7 @@ jobs:
         env:
           # AppID 与接口地址不是密钥，放在仓库 Variables；按 matrix.key 精确读取 MP_<APP>_APPID。
           VITE_WECHAT_APP_ID: ${{ vars[format('MP_{0}_APPID', matrix.key)] }}
-          VITE_API_BASE_URL: ${{ vars.MP_API_BASE_URL || 'https://www.cloudlinkpos.com' }}
+          VITE_API_BASE_URL: ${{ vars.MP_API_BASE_URL || 'https://www.sdnwkj.com' }}
         run: |
           if [[ -z "$VITE_WECHAT_APP_ID" ]]; then
             echo "未设置仓库 Variable MP_${APP^^}_APPID，不上传 $APP" >&2
@@ -174,7 +174,7 @@ jobs:
         if: matrix.platform == 'alipay'
         env:
           MP_APPID: ${{ vars[format('MP_ALIPAY_{0}_APPID', matrix.key)] }}
-          VITE_API_BASE_URL: ${{ vars.MP_API_BASE_URL || 'https://www.cloudlinkpos.com' }}
+          VITE_API_BASE_URL: ${{ vars.MP_API_BASE_URL || 'https://www.sdnwkj.com' }}
         run: |
           if [[ ! "$MP_APPID" =~ ^[0-9]{16}$ ]]; then
             echo "支付宝 $APP 的 AppID 缺失或格式不正确" >&2
