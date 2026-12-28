@@ -1,0 +1,109 @@
+{
+  "sourceSHA": "c629ab3f8a3af7cab77f34aeec394ae668135cab",
+  "beforeSHA": "82892958fd8798ea975aba667e5e08dad45ae572",
+  "expectedServices": [
+    "payment-api",
+    "wechat-api",
+    "wechat-rpc"
+  ],
+  "publicationPolicy": {
+    "grayRequired": false,
+    "generation": 11
+  },
+  "schema": "cloudlinkpos.public-source-build/v1",
+  "sourceRepository": "sdbcbt/CloudLinkPOS",
+  "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+  "runID": "52215017160",
+  "attempt": "1",
+  "workflowSHA": "eb1e08b1468cef44ed4ab7d7dcd1b8d51f95bfed",
+  "workflowPath": ".github/workflows/private-main.yml",
+  "receipts": [
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "c629ab3f8a3af7cab77f34aeec394ae668135cab",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "eb1e08b1468cef44ed4ab7d7dcd1b8d51f95bfed",
+      "runID": "52215017160",
+      "attempt": "1",
+      "service": "payment-api",
+      "repository": "registry.proxy.sdnwkj.com/sdbcbt/cloudlinkpos",
+      "tag": "payment-api-v0.3.284",
+      "digest": "sha256:844038af546aacbca19268a2fdb94c037724e9cf8f9203e9c5c1ef9b55d73613",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "87b8991c987e654371eaee86c283a1f4098dd6c631cad2e302bd458fe2920aa0",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:844038af546aacbca19268a2fdb94c037724e9cf8f9203e9c5c1ef9b55d73613",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:844038af546aacbca19268a2fdb94c037724e9cf8f9203e9c5c1ef9b55d73613"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:844038af546aacbca19268a2fdb94c037724e9cf8f9203e9c5c1ef9b55d73613"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "c629ab3f8a3af7cab77f34aeec394ae668135cab",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "eb1e08b1468cef44ed4ab7d7dcd1b8d51f95bfed",
+      "runID": "52215017160",
+      "attempt": "1",
+      "service": "wechat-api",
+      "repository": "registry.proxy.sdnwkj.com/sdbcbt/cloudlinkpos",
+      "tag": "wechat-api-v0.3.176",
+      "digest": "sha256:d291e3b3cfdb128ed1077b0ab3702b994299b685ef333057f185a69ce8c8e603",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "37c81777d5114239859c13f7739254272868387b9f3fe2b17f51a38b5015f8ee",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:d291e3b3cfdb128ed1077b0ab3702b994299b685ef333057f185a69ce8c8e603",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:d291e3b3cfdb128ed1077b0ab3702b994299b685ef333057f185a69ce8c8e603"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:d291e3b3cfdb128ed1077b0ab3702b994299b685ef333057f185a69ce8c8e603"
+      }
+    },
+    {
+      "schema": "cloudlinkpos.public-full-build/v1",
+      "sourceRepository": "sdbcbt/CloudLinkPOS",
+      "sourceSHA": "c629ab3f8a3af7cab77f34aeec394ae668135cab",
+      "buildRepository": "sdbcbt/CloudLinkPOS-CI",
+      "workflowSHA": "eb1e08b1468cef44ed4ab7d7dcd1b8d51f95bfed",
+      "runID": "52215017160",
+      "attempt": "1",
+      "service": "wechat-rpc",
+      "repository": "registry.proxy.sdnwkj.com/sdbcbt/cloudlinkpos",
+      "tag": "wechat-rpc-v0.3.107",
+      "digest": "sha256:c659bea1739baa9df6e3521f3277d4c74eb5d84ee690fa13565ac786258c5b7f",
+      "tagPolicy": "version-and-latest-v1",
+      "metadataSHA256": "919566aa114f770de5ea209856f271939ab6c92937de49009888f2f3343052c7",
+      "origin": {
+        "repository": "ghcr.io/sdbcbt/cloudlinkpos",
+        "digest": "sha256:c659bea1739baa9df6e3521f3277d4c74eb5d84ee690fa13565ac786258c5b7f",
+        "privateEvidence": {
+          "authenticated_read": true,
+          "anonymous_pull_denied": true,
+          "image_digest": "sha256:c659bea1739baa9df6e3521f3277d4c74eb5d84ee690fa13565ac786258c5b7f"
+        }
+      },
+      "privateEvidence": {
+        "authenticated_read": true,
+        "anonymous_pull_denied": true,
+        "image_digest": "sha256:c659bea1739baa9df6e3521f3277d4c74eb5d84ee690fa13565ac786258c5b7f"
+      }
+    }
+  ]
+}
